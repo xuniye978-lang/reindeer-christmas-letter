@@ -663,7 +663,7 @@ h1, h2, p { margin: 0; }
   letter-spacing: .025em;
 }
 .letter-body p { margin: 0 0 .58em; text-indent: 2em; }
-.letter-body .salutation { text-indent: 0; font-weight: 650; }
+.letter-body .salutation { text-indent: 0; font-weight: 650; overflow-wrap: anywhere; }
 .letter-pending { visibility: hidden; }
 .letter-signoff {
   display: grid;
@@ -2380,6 +2380,7 @@ nicknameForm.addEventListener("submit", (event) => {
   if (!nickname) return;
   byId("recipient-name").textContent = nickname;
   byId("night-recipient").textContent = nickname;
+  setLetterRecipient(nickname);
   opening.classList.remove("awaiting-recipient");
   nicknameDialog.close();
   seal.focus({ preventScroll: true });
@@ -2514,6 +2515,14 @@ const letterParagraphs = Array.from(letterBody.querySelectorAll("p"), (paragraph
   paragraph,
   text: paragraph.textContent
 }));
+
+function setLetterRecipient(nickname) {
+  const salutation = letterParagraphs.find(({ paragraph }) => paragraph.matches(".salutation"));
+  const greeting = `致 ${nickname}：`;
+  salutation.text = greeting;
+  salutation.paragraph.textContent = greeting;
+  readableLetter.querySelector(".salutation").textContent = greeting;
+}
 
 function finishLetter() {
   cancelAnimationFrame(letterFrame);
