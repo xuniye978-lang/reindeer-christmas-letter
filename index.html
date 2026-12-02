@@ -693,60 +693,6 @@ h1, h2, p { margin: 0; }
   0%, 100% { opacity: 0; }
   30%, 42% { opacity: 1; }
 }
-.christmas-music {
-  position: fixed;
-  z-index: 11;
-  right: max(18px, env(safe-area-inset-right));
-  bottom: max(18px, env(safe-area-inset-bottom));
-  width: clamp(248px, 22vw, 340px);
-  padding: 5px;
-  border: 1px solid #b49160;
-  border-radius: 13px;
-  background: #fbf1e4;
-  box-shadow: 0 12px 36px #38222b38;
-  color: #694452;
-}
-.christmas-video-slot:not(:empty) { min-height: 200px; }
-.christmas-music iframe {
-  display: block;
-  width: 100%;
-  height: 200px;
-  border: 0;
-  background: #151322;
-}
-.christmas-music-tools {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 4px 0 9px;
-  font-size: .84rem;
-}
-.christmas-music-tools a { color: inherit; text-underline-offset: .2em; }
-.christmas-music-tools .icon-button {
-  width: 40px;
-  height: 40px;
-  background: #eddbd8;
-  border-color: #a9806b;
-  color: #694452;
-}
-.night .christmas-music {
-  background: #222538;
-  border-color: #c9a66c;
-  color: #f5dfce;
-}
-@media (max-width: 1240px) {
-  .christmas-music {
-    top: max(12px, env(safe-area-inset-top));
-    right: auto;
-    bottom: auto;
-    left: 50%;
-    width: min(310px, calc(100% - 24px));
-    translate: -50% 0;
-  }
-  .opening.with-music { padding-top: calc(272px + env(safe-area-inset-top)); }
-  .night .christmas-music { top: calc(61px + env(safe-area-inset-top)); }
-}
 .notice {
   position: fixed;
   z-index: 20;
@@ -1346,19 +1292,10 @@ h1, h2, p { margin: 0; }
   </symbol>
 </svg>
 
-<aside class="christmas-music" id="christmas-music" aria-label="圣诞音乐" hidden>
-  <div class="christmas-video-slot" id="christmas-video-slot"></div>
-  <div class="christmas-music-tools">
-    <a href="https://www.youtube.com/watch?v=yXQViqx6GMY&amp;t=48s" target="_blank" rel="noopener">在 YouTube 播放</a>
-    <button type="button" class="icon-button" id="close-christmas-music" aria-label="关闭音乐播放器">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg>
-    </button>
-  </div>
-</aside>
 <div class="transition-light" id="transition-light" aria-hidden="true"></div>
 <p class="notice" id="notice" role="status" hidden></p>
-<!-- 可自行替换背景音乐。请将音频重命名为 christmas.mp3，放在 HTML 的同一目录。 -->
-<audio id="christmas-audio" src="./christmas.mp3" loop preload="none"></audio>
+<!-- 有可公开分享的音乐片段后，在 audio 元素上设置音频 src。 -->
+<audio id="christmas-audio" loop preload="none"></audio>
 <script>
 "use strict";
 function createTree(canvas, {onReady, onWishClick, reducedMotion = false} = {}) {
@@ -2179,11 +2116,8 @@ const gifts = byId("gift-dock");
 const keyboardStar = byId("keyboard-star");
 const flash = byId("transition-light");
 const audio = byId("christmas-audio");
+const hasAudioSource = audio.hasAttribute("src");
 const musicButton = byId("music-button");
-const christmasMusic = byId("christmas-music");
-const christmasVideoSlot = byId("christmas-video-slot");
-const onlineSoundtrack = location.protocol !== "file:";
-const compactSoundtrack = matchMedia("(max-width: 1240px)");
 const wishButton = byId("wish-gift");
 const letterButton = byId("letter-gift");
 const wishDialog = byId("wish-dialog");
@@ -2477,48 +2411,16 @@ if (shareWishes) {
 }
 
 function updateMusicButton() {
-  const playing = onlineSoundtrack ? !christmasMusic.hidden : audioRequested && !audio.paused && !audio.muted;
-  const label = onlineSoundtrack
-    ? (playing ? "关闭音乐播放器" : "开启音乐")
-    : (playing ? "静音" : "开启音乐");
+  const playing = audioRequested && !audio.paused && !audio.muted;
+  const label = playing ? "静音" : "开启音乐";
   musicButton.setAttribute("aria-pressed", String(playing));
   musicButton.setAttribute("aria-label", label);
   musicButton.title = label;
   musicButton.querySelector("use").setAttribute("href", playing ? "#icon-music" : "#icon-muted");
 }
 
-function openChristmasMusic() {
-  if (!christmasMusic.hidden || document.hidden) return;
-  christmasMusic.hidden = false;
-  opening.classList.add("with-music");
-  if (christmasVideoSlot.clientWidth >= 200 && innerHeight >= 232) {
-    const frame = document.createElement("iframe");
-    frame.title = "Mariah Carey — All I Want for Christmas Is You";
-    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-    frame.allowFullscreen = true;
-    frame.referrerPolicy = "strict-origin-when-cross-origin";
-    frame.src = "https://www.youtube-nocookie.com/embed/yXQViqx6GMY?start=48&end=101&autoplay=1&playsinline=1";
-    christmasVideoSlot.append(frame);
-  }
-  updateMusicButton();
-}
-
-function closeChristmasMusic() {
-  if (christmasMusic.hidden) return;
-  const focusInside = christmasMusic.contains(document.activeElement);
-  christmasVideoSlot.replaceChildren();
-  christmasMusic.hidden = true;
-  opening.classList.remove("with-music");
-  updateMusicButton();
-  if (focusInside) (scene.hidden ? seal : musicButton).focus({ preventScroll: true });
-}
-
-byId("close-christmas-music").addEventListener("click", closeChristmasMusic);
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) closeChristmasMusic();
-});
-
 async function playMusic(reportFailure) {
+  if (!hasAudioSource) return;
   const requestId = ++audioRequestId;
   audioRequested = true;
   audio.muted = false;
@@ -2533,7 +2435,6 @@ async function playMusic(reportFailure) {
 }
 
 function stopMusic() {
-  closeChristmasMusic();
   audioRequested = false;
   audioRequestId += 1;
   audio.pause();
@@ -2543,11 +2444,6 @@ function stopMusic() {
 }
 
 musicButton.addEventListener("click", () => {
-  if (onlineSoundtrack) {
-    if (christmasMusic.hidden) openChristmasMusic();
-    else closeChristmasMusic();
-    return;
-  }
   if (audioRequested && !audio.muted) {
     audioRequestId += 1;
     audioRequested = false;
@@ -2560,6 +2456,7 @@ musicButton.addEventListener("click", () => {
 audio.addEventListener("playing", updateMusicButton);
 audio.addEventListener("pause", updateMusicButton);
 audio.addEventListener("error", updateMusicButton);
+musicButton.hidden = !hasAudioSource;
 updateMusicButton();
 
 const nicknameDialog = byId("nickname-dialog");
@@ -2609,7 +2506,7 @@ nicknameForm.addEventListener("submit", (event) => {
   setLetterRecipient(nickname);
   opening.classList.remove("awaiting-recipient");
   nicknameDialog.close();
-  if (onlineSoundtrack) openChristmasMusic();
+  void playMusic(false);
   seal.focus({ preventScroll: true });
 });
 nicknameInput.value = "";
@@ -2619,11 +2516,7 @@ seal.addEventListener("click", () => {
   if (nicknameDialog.open || switching || !scene.hidden) return;
   switching = true;
   seal.disabled = true;
-  if (onlineSoundtrack) {
-    if (compactSoundtrack.matches) closeChristmasMusic();
-  } else {
-    void playMusic(false);
-  }
+  if (!audioRequested) void playMusic(false);
   flash.classList.add("flashing");
   setTimeout(() => {
     opening.hidden = true;
@@ -2670,7 +2563,6 @@ wishButton.addEventListener("click", () => {
   hideWishTag();
   renderWishList();
   updateInput();
-  closeChristmasMusic();
   wishDialog.showModal();
   wishDialog.querySelector(".dialog-scroll").scrollTop = 0;
   refreshSharedWishes();
@@ -2864,7 +2756,6 @@ function writeLetter() {
 letterButton.addEventListener("click", () => {
   if (letterDialog.open) return;
   hideWishTag();
-  closeChristmasMusic();
   letterDialog.showModal();
   letterDialog.querySelector(".dialog-scroll").scrollTop = 0;
   writeLetter();
