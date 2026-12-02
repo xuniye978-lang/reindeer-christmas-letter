@@ -1294,8 +1294,8 @@ h1, h2, p { margin: 0; }
 
 <div class="transition-light" id="transition-light" aria-hidden="true"></div>
 <p class="notice" id="notice" role="status" hidden></p>
-<!-- 有可公开分享的音乐片段后，在 audio 元素上设置音频 src。 -->
-<audio id="christmas-audio" loop preload="none"></audio>
+<!-- 点击火漆印拆信时播放圣诞音乐片段。 -->
+<audio id="christmas-audio" src="./christmas.mp3" loop preload="none"></audio>
 <script>
 "use strict";
 function createTree(canvas, {onReady, onWishClick, reducedMotion = false} = {}) {
@@ -2506,7 +2506,6 @@ nicknameForm.addEventListener("submit", (event) => {
   setLetterRecipient(nickname);
   opening.classList.remove("awaiting-recipient");
   nicknameDialog.close();
-  void playMusic(false);
   seal.focus({ preventScroll: true });
 });
 nicknameInput.value = "";
