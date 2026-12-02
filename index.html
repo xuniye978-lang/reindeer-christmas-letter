@@ -372,6 +372,7 @@ h1, h2, p { margin: 0; }
   letter-spacing: .14em;
 }
 .night-title p span { padding-inline: .3em; color: #d1ab78; }
+#night-recipient { word-break: break-all; }
 .star-rule {
   position: absolute;
   pointer-events: none;
@@ -1190,7 +1191,7 @@ h1, h2, p { margin: 0; }
   </div>
   <header class="night-title reveal" id="night-title" inert>
     <h1 id="christmas-title" class="signature" tabindex="-1">Merry Christmas</h1>
-    <p>致 小胡萝卜 <span>·</span> 愿你的冬天闪闪发光</p>
+    <p>致 <bdi id="night-recipient">小胡萝卜</bdi> <span>·</span> 愿你的冬天闪闪发光</p>
   </header>
   <div class="star-rule reveal" aria-hidden="true"></div>
   <button type="button" class="keyboard-star reveal" id="keyboard-star" aria-label="点亮树顶星星，放烟花" hidden>✦</button>
@@ -2378,6 +2379,7 @@ nicknameForm.addEventListener("submit", (event) => {
   const nickname = nicknameInput.value.trim();
   if (!nickname) return;
   byId("recipient-name").textContent = nickname;
+  byId("night-recipient").textContent = nickname;
   opening.classList.remove("awaiting-recipient");
   nicknameDialog.close();
   seal.focus({ preventScroll: true });
