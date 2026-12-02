@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5efe5">
+<meta name="wish-storage-origin" content="https://mjuktlzykoiuqmoqrwgj.supabase.co">
+<meta name="wish-storage-key" content="sb_publishable_yY3bMeNhcvx5aJamNFmFTA_CLMK-SbO">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:title" content="麋鹿来信 · 一份圣诞礼物">
@@ -584,6 +586,7 @@ h1, h2, p { margin: 0; }
 .pill:disabled { opacity: .55; }
 .pill span { padding-left: .22em; }
 #wish-submit { margin: 14px auto 0; }
+.wish-feedback { margin-top: 8px; color: #f6c5d3; font-size: .84rem; line-height: 1.45; }
 .wish-divider {
   display: flex;
   align-items: center;
@@ -1234,6 +1237,7 @@ h1, h2, p { margin: 0; }
         <output id="wish-count" for="wish-input" aria-live="off">0/40</output>
       </div>
       <button type="submit" class="pill" id="wish-submit" disabled>挂到树上 <span aria-hidden="true">✦</span></button>
+      <p class="wish-feedback" id="wish-feedback" role="status" hidden></p>
     </form>
     <div class="wish-divider" aria-hidden="true"><span>✦</span></div>
     <p class="wish-total" id="wish-total" role="status"></p>
@@ -2125,6 +2129,12 @@ const notice = byId("notice");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const storageKey = "reindeer-letters-christmas-2026";
 const wishLimit = 40;
+const wishStorageOrigin = document.querySelector('meta[name="wish-storage-origin"]').content;
+const wishStorageKey = document.querySelector('meta[name="wish-storage-key"]').content;
+const shareWishes = location.protocol !== "file:" && Boolean(wishStorageOrigin && wishStorageKey);
+const sharedWishId = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+const sharedLoadError = "暂时无法读取大家的愿望，稍后会再次同步。";
+const sharedPageSize = 200;
 const segmenter = typeof Intl.Segmenter === "function"
   ? new Intl.Segmenter("zh-CN", { granularity: "grapheme" })
   : null;
@@ -2137,6 +2147,13 @@ let audioRequested = false;
 let audioRequestId = 0;
 let letterFrame = 0;
 let nextWishSerial = 0;
+let publicWishes = [];
+let sharedRevision = 0;
+let sharedRefresh;
+let publishingWish = false;
+let retryWish;
+const deletingWishes = new Set();
+const wishTokens = new Map();
 const state = readState();
 
 function characters(text) {
@@ -2214,36 +2231,52 @@ function updateGifts() {
   }
 }
 
+function visibleWishes() {
+  return [...state.wishes, ...publicWishes];
+}
+
 function renderWishList(focusIndex = -1) {
+  const wishes = visibleWishes();
+  const previousFocus = document.activeElement;
+  const focusWasInList = wishList.contains(previousFocus);
+  const previousId = previousFocus?.dataset.wishId;
+  let focusTarget;
   const fragment = document.createDocumentFragment();
-  for (const wish of state.wishes) {
+  for (const wish of wishes) {
     const row = document.createElement("li");
     const star = document.createElement("span");
     const copy = document.createElement("span");
-    const remove = document.createElement("button");
     star.className = "list-star";
     star.setAttribute("aria-hidden", "true");
     star.textContent = "✦";
     copy.className = "wish-copy";
     copy.textContent = wish.text;
-    remove.type = "button";
-    remove.className = "icon-button wish-delete";
-    remove.dataset.wishId = wish.id;
-    remove.setAttribute("aria-label", `删除愿望：${wish.text}`);
-    remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-delete"/></svg>';
-    row.append(star, copy, remove);
+    row.append(star, copy);
+    if (!wish.shared || getWishToken(wish.id)) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "icon-button wish-delete";
+      remove.dataset.wishId = wish.id;
+      remove.disabled = deletingWishes.has(wish.id);
+      remove.setAttribute("aria-label", `删除愿望：${wish.text}`);
+      remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-delete"/></svg>';
+      row.append(remove);
+      if (wish.id === previousId) focusTarget = remove;
+    }
     fragment.append(row);
   }
   const listTop = wishList.scrollTop;
   wishList.replaceChildren(fragment);
   wishList.scrollTop = listTop;
-  wishList.hidden = state.wishes.length === 0;
-  byId("wish-empty").hidden = state.wishes.length !== 0;
-  byId("wish-total").textContent = `树上已经亮着 ${state.wishes.length} 个愿望`;
+  wishList.hidden = wishes.length === 0;
+  byId("wish-empty").hidden = wishes.length !== 0;
+  byId("wish-total").textContent = `树上已经亮着 ${wishes.length} 个愿望`;
 
   if (focusIndex >= 0) {
-    const row = wishList.children[Math.min(focusIndex, state.wishes.length - 1)];
-    (row?.lastElementChild || wishInput).focus({ preventScroll: true });
+    const row = wishList.children[Math.min(focusIndex, wishes.length - 1)];
+    (row?.querySelector("button") || wishInput).focus({ preventScroll: true });
+  } else if (focusWasInList) {
+    (focusTarget || (wishes.length ? wishList : wishInput)).focus({ preventScroll: true });
   }
 }
 
@@ -2288,6 +2321,93 @@ updateGifts();
 if (storageFailed) showStorageNotice();
 addEventListener("resize", hideWishTag);
 keyboardStar.addEventListener("click", () => tree.activateStar());
+
+function getWishToken(id) {
+  try {
+    return localStorage.getItem(`${storageKey}:wish-token:${id}`) || wishTokens.get(id);
+  } catch {
+    return wishTokens.get(id);
+  }
+}
+
+function saveWishToken(id, token) {
+  const key = `${storageKey}:wish-token:${id}`;
+  if (token) wishTokens.set(id, token);
+  else wishTokens.delete(id);
+  try {
+    if (token) localStorage.setItem(key, token);
+    else localStorage.removeItem(key);
+  } catch {
+    showStorageNotice();
+  }
+}
+
+function wishFeedback(message) {
+  const feedback = byId("wish-feedback");
+  feedback.textContent = message;
+  feedback.hidden = !message;
+}
+
+async function wishRpc(name, args, post = true) {
+  const endpoint = `${wishStorageOrigin}/rest/v1/rpc/${name}`;
+  const url = post ? endpoint : `${endpoint}?${new URLSearchParams(args)}`;
+  const headers = { apikey: wishStorageKey };
+  const signal = AbortSignal.timeout?.(8000);
+  const request = { headers, signal, cache: "no-store" };
+  if (post) {
+    headers["Content-Type"] = "application/json";
+    request.method = "POST";
+    request.body = JSON.stringify(args);
+  }
+  const response = await fetch(url, request);
+  if (!response.ok) throw new Error(`Wish sync returned ${response.status}`);
+  return response.json();
+}
+
+function refreshSharedWishes() {
+  if (!shareWishes || document.hidden || sharedRefresh) return;
+  const revision = sharedRevision;
+  sharedRefresh = (async () => {
+    const byWishId = new Map();
+    let page;
+    let offset = 0;
+    do {
+      page = await wishRpc("christmas_list_wishes", { p_offset: offset }, false);
+      if (!Array.isArray(page)) throw new Error("Invalid wish list");
+      for (const wish of page) {
+        if (sharedWishId.test(wish?.id) && typeof wish.text === "string") {
+          byWishId.set(wish.id, { id: wish.id, text: wish.text, shared: true });
+        }
+      }
+      offset += sharedPageSize;
+    } while (page.length === sharedPageSize && sharedRevision === revision);
+    if (sharedRevision !== revision) return;
+    const wishes = Array.from(byWishId.values());
+    if (byId("wish-feedback").textContent === sharedLoadError) wishFeedback("");
+    if (wishes.length === publicWishes.length && wishes.every((wish, index) => {
+      return wish.id === publicWishes[index].id && wish.text === publicWishes[index].text;
+    })) return;
+    publicWishes = wishes;
+    tree.setWishes(visibleWishes());
+    if (wishTag.dataset.wishId && !visibleWishes().some(wish => wish.id === wishTag.dataset.wishId)) {
+      hideWishTag();
+    }
+    if (wishDialog.open) renderWishList();
+  })().catch(() => {
+    if (wishDialog.open && !byId("wish-feedback").textContent) wishFeedback(sharedLoadError);
+  }).finally(() => {
+    sharedRefresh = null;
+    if (sharedRevision !== revision) refreshSharedWishes();
+  });
+}
+
+if (shareWishes) {
+  byId("wish-input-note").textContent = "新愿望会显示在每位访客的树上";
+  refreshSharedWishes();
+  addEventListener("focus", refreshSharedWishes);
+  document.addEventListener("visibilitychange", refreshSharedWishes);
+  setInterval(refreshSharedWishes, 12000);
+}
 
 function updateMusicButton() {
   const playing = audioRequested && !audio.paused && !audio.muted;
@@ -2441,6 +2561,7 @@ wishButton.addEventListener("click", () => {
   updateInput();
   wishDialog.showModal();
   wishDialog.querySelector(".dialog-scroll").scrollTop = 0;
+  refreshSharedWishes();
 });
 
 function updateInput() {
@@ -2452,7 +2573,7 @@ function updateInput() {
     wishInput.setSelectionRange(Math.min(trimmed.length, caret), Math.min(trimmed.length, caret));
   }
   byId("wish-count").textContent = `${composing ? parts.length : Math.min(parts.length, wishLimit)}/${wishLimit}`;
-  wishSubmit.disabled = composing || !wishInput.value.trim();
+  wishSubmit.disabled = composing || publishingWish || !wishInput.value.trim();
 }
 
 wishInput.addEventListener("input", updateInput);
@@ -2476,35 +2597,96 @@ wishInput.addEventListener("keydown", (event) => {
   if (!wishSubmit.disabled) byId("wish-form").requestSubmit();
 });
 
-byId("wish-form").addEventListener("submit", (event) => {
+async function publishSharedWish(text) {
+  if (retryWish?.text !== text) {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    const token = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+    retryWish = { id: crypto.randomUUID(), text, token };
+  }
+  const { id, token } = retryWish;
+  saveWishToken(id, token);
+  const wish = await wishRpc("christmas_add_wish", { p_id: id, p_text: text, p_delete_token: token });
+  if (wish?.id !== id || wish.text !== text) throw new Error("Invalid wish confirmation");
+  retryWish = null;
+  sharedRevision += 1;
+  const sharedWish = { id, text, shared: true };
+  if (!publicWishes.some(item => item.id === id)) publicWishes.push(sharedWish);
+  return sharedWish;
+}
+
+byId("wish-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (composing || !wishDialog.open) return;
+  if (composing || publishingWish || !wishDialog.open) return;
   const text = characters(wishInput.value.trim()).slice(0, wishLimit).join("").trim();
   if (!text) return;
   const button = wishSubmit.getBoundingClientRect();
-  const id = globalThis.crypto?.randomUUID?.()
-    || `wish-${Date.now()}-${nextWishSerial++}-${Math.random().toString(36).slice(2)}`;
-  const wish = { id, text };
-  state.wishes.push(wish);
+  let wish;
+  if (shareWishes) {
+    publishingWish = true;
+    wishInput.readOnly = true;
+    updateInput();
+    wishFeedback("正在把愿望挂到大家的树上…");
+    try {
+      wish = await publishSharedWish(text);
+    } catch {
+      wishFeedback("愿望暂时没挂上去，可以再试一次。");
+      return;
+    } finally {
+      publishingWish = false;
+      wishInput.readOnly = false;
+      updateInput();
+    }
+    wishFeedback("");
+  } else {
+    const id = globalThis.crypto?.randomUUID?.()
+      || `wish-${Date.now()}-${nextWishSerial++}-${Math.random().toString(36).slice(2)}`;
+    wish = { id, text };
+    state.wishes.push(wish);
+  }
   state.starsComplete = true;
   saveState();
   updateGifts();
   wishInput.value = "";
   updateInput();
-  wishDialog.close();
-  tree.hang(wish, { x: button.x + button.width / 2, y: button.y + button.height / 2 });
+  if (wishDialog.open) wishDialog.close();
+  if (scene.hidden) tree.setWishes(visibleWishes());
+  else tree.hang(wish, { x: button.x + button.width / 2, y: button.y + button.height / 2 });
 });
 
-wishList.addEventListener("click", (event) => {
+wishList.addEventListener("click", async (event) => {
   const remove = event.target.closest("button[data-wish-id]");
   if (!remove) return;
-  const index = state.wishes.findIndex((wish) => wish.id === remove.dataset.wishId);
-  if (index < 0) return;
-  state.wishes.splice(index, 1);
+  const id = remove.dataset.wishId;
+  const wishes = visibleWishes();
+  const index = wishes.findIndex(wish => wish.id === id);
+  if (index < 0 || deletingWishes.has(id)) return;
+  const token = wishes[index].shared ? getWishToken(id) : null;
+  if (wishes[index].shared && !token) return;
+  if (token) {
+    deletingWishes.add(id);
+    remove.disabled = true;
+    try {
+      const removed = await wishRpc("christmas_delete_wish", { p_id: id, p_delete_token: token });
+      if (removed !== true) throw new Error("Wish deletion was not confirmed");
+      sharedRevision += 1;
+      publicWishes = publicWishes.filter(wish => wish.id !== id);
+      saveWishToken(id, null);
+    } catch {
+      const currentButton = Array.from(wishList.querySelectorAll("button")).find(button => button.dataset.wishId === id);
+      if (currentButton) currentButton.disabled = false;
+      wishFeedback("暂时无法删除这个愿望，请稍后再试。");
+      return;
+    } finally {
+      deletingWishes.delete(id);
+    }
+    wishFeedback("");
+  } else {
+    state.wishes = state.wishes.filter(wish => wish.id !== id);
+  }
   saveState();
-  tree.setWishes(state.wishes);
-  if (wishTag.dataset.wishId === remove.dataset.wishId) hideWishTag();
-  renderWishList(index);
+  tree.setWishes(visibleWishes());
+  if (wishTag.dataset.wishId === id) hideWishTag();
+  if (wishDialog.open) renderWishList(index);
 });
 
 const letterBody = byId("letter-body");
