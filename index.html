@@ -798,26 +798,6 @@ h1, h2, p { margin: 0; }
 #nickname-input::placeholder { color: #7b665b; }
 #nickname-input:focus-visible { outline: 2px solid #a2677d; outline-offset: 2px; }
 .nickname-paper .pill:disabled { opacity: .65; }
-.status-edit {
-  display: inline-flex;
-  gap: .65em;
-  min-height: 35px;
-  align-items: center;
-  margin-top: 10px;
-  padding: 4px 10px;
-  border: 0;
-  border-bottom: 1px solid #b392705e;
-  border-radius: 4px;
-  background: transparent;
-  color: #684e47;
-  font: 500 .87rem/1.3 var(--sans);
-}
-.status-edit span + span::before {
-  content: "·";
-  padding-right: .65em;
-  color: #98734e;
-}
-.status-edit span + span { color: #87516a; }
 .letter-fetching { margin-top: 21px; color: #745749; font: .95rem/1.5 var(--sans); }
 .letter-body p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .letter-visitor-note {
@@ -1350,9 +1330,6 @@ h1, h2, p { margin: 0; }
     <div class="opening-caption">
       <p id="envelope-note">你有一封麋鹿捎来的圣诞来信</p>
       <p class="opening-hint"><span aria-hidden="true">✦</span> 轻触火漆印 · 拆开信件 <span aria-hidden="true">✦</span></p>
-      <button type="button" class="status-edit" id="change-status" aria-haspopup="dialog" hidden>
-        <span id="visit-mood"></span><span>切换状态</span>
-      </button>
     </div>
   </div>
   <footer class="opening-footer eyebrow">Special Delivery · Christmas Eve 2026</footer>
@@ -1537,7 +1514,7 @@ h1, h2, p { margin: 0; }
       </div>
       <div class="status-actions">
         <button type="button" id="status-back">返回</button>
-        <button type="submit" class="pill" id="status-submit">查看我的信封 <span aria-hidden="true">✦</span></button>
+        <button type="submit" class="pill" id="status-submit">打开来信 <span aria-hidden="true">✦</span></button>
       </div>
     </form>
   </div>
@@ -2834,11 +2811,9 @@ const nicknameLimit = 24;
 const statusDialog = byId("status-dialog");
 const statusForm = byId("status-form");
 const statusSubmit = byId("status-submit");
-const changeStatus = byId("change-status");
 let composingNickname = false;
 let visitorMood = "";
 let visitorNote = "";
-let letterTemplate = Promise.resolve("");
 
 function updateNicknameButton() {
   if (!composingNickname) {
@@ -2879,10 +2854,12 @@ nicknameForm.addEventListener("submit", (event) => {
   byId("night-recipient").textContent = nickname;
   opening.classList.remove("awaiting-recipient");
   nicknameDialog.close();
-  openStatusDialog();
+  seal.focus({ preventScroll: true });
 });
+
 function openStatusDialog() {
-  if (statusDialog.open) return;
+  if (statusDialog.open || letterDialog.open) return;
+  hideWishTag();
   if (visitorMood) {
     statusForm.elements.mood.value = visitorMood;
     byId("status-note").value = visitorNote;
@@ -2894,11 +2871,7 @@ function openStatusDialog() {
 
 function goBackFromStatus() {
   statusDialog.close();
-  if (visitorMood) changeStatus.focus({ preventScroll: true });
-  else {
-    nicknameDialog.showModal();
-    nicknameInput.focus({ preventScroll: true });
-  }
+  letterButton.focus({ preventScroll: true });
 }
 
 async function loadLetterTemplate(status) {
@@ -2933,20 +2906,17 @@ statusForm.addEventListener("submit", event => {
   if (!mood) return;
   visitorMood = mood;
   visitorNote = byId("status-note").value.trim();
-  letterTemplate = loadLetterTemplate(mood);
-  byId("visit-mood").textContent = mood;
-  changeStatus.hidden = false;
   statusDialog.close();
-  seal.focus({ preventScroll: true });
+  void openLetter(mood);
 });
-changeStatus.addEventListener("click", openStatusDialog);
+letterButton.addEventListener("click", openStatusDialog);
 
 nicknameInput.value = "";
 statusForm.reset();
 nicknameDialog.showModal();
 
 seal.addEventListener("click", () => {
-  if (nicknameDialog.open || statusDialog.open || !visitorMood || switching || !scene.hidden) return;
+  if (nicknameDialog.open || switching || !scene.hidden) return;
   switching = true;
   seal.disabled = true;
   if (!audioRequested) void playMusic(false);
@@ -3200,24 +3170,23 @@ function writeLetter() {
   letterFrame = requestAnimationFrame(tick);
 }
 
-letterButton.addEventListener("click", async () => {
+async function openLetter(mood) {
   if (letterDialog.open) return;
   const openingNumber = ++letterOpening;
-  hideWishTag();
   letterFetching.hidden = false;
   letterBody.hidden = true;
   visitorNoteBox.hidden = true;
   collectLetter.disabled = true;
   letterDialog.showModal();
   letterDialog.querySelector(".dialog-scroll").scrollTop = 0;
-  const template = await letterTemplate;
+  const template = await loadLetterTemplate(mood);
   if (!letterDialog.open || openingNumber !== letterOpening) return;
   prepareLetter(template);
   letterFetching.hidden = true;
   letterBody.hidden = false;
   collectLetter.disabled = false;
   writeLetter();
-});
+}
 letterDialog.addEventListener("close", () => {
   if (!letterDialog.open) finishLetter();
 });
