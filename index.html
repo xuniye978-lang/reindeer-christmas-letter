@@ -950,8 +950,13 @@ h1, h2, p { margin: 0; }
 #status-form { display: grid; gap: 15px; margin-top: 15px; }
 .status-fieldset { min-width: 0; margin: 0; border: 0; padding: 0; }
 .status-options {
+  --status-icon-size: 32px;
+  --status-icon-gap: 6px;
+  --status-tile-inset: 7px;
+  /* Reserve enough width for the sticker and a four-character label. */
+  --status-tile-min: calc(var(--status-icon-size) + var(--status-icon-gap) + 2 * var(--status-tile-inset) + 2px + 3.6rem);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(30%, var(--status-tile-min))), 1fr));
   gap: 6px;
   padding: 2px;
 }
@@ -975,8 +980,8 @@ h1, h2, p { margin: 0; }
   min-width: 0;
   min-height: 42px;
   align-items: center;
-  gap: 6px;
-  padding: 4px 7px;
+  gap: var(--status-icon-gap);
+  padding: 4px var(--status-tile-inset);
   border: 1px solid #bf9a6b56;
   border-radius: 8px;
   background: #fffaf2c9;
@@ -986,7 +991,6 @@ h1, h2, p { margin: 0; }
   pointer-events: none;
 }
 .status-icon {
-  --status-icon-size: 32px;
   flex: 0 0 var(--status-icon-size);
   width: var(--status-icon-size);
   height: var(--status-icon-size);
@@ -1016,7 +1020,7 @@ h1, h2, p { margin: 0; }
   border-bottom: 1.5px solid #8d4260;
   transform: rotate(43deg);
 }
-.status-label { min-width: 0; overflow-wrap: anywhere; }
+.status-label { white-space: nowrap; }
 .status-message {
   display: flex;
   flex-wrap: wrap;
@@ -1060,15 +1064,17 @@ h1, h2, p { margin: 0; }
   text-underline-offset: .2em;
 }
 #status-back:hover { text-decoration: underline; }
-@media (max-width: 390px) {
+@media (max-width: 480px) {
   .status-paper { padding-inline: 12px; }
-  .status-options { gap: 5px; }
-  .status-tile { gap: 4px; padding-inline: 5px; }
-  .status-icon { --status-icon-size: 28px; }
+  .status-options {
+    --status-icon-size: 28px;
+    --status-icon-gap: 4px;
+    --status-tile-inset: 5px;
+    gap: 5px;
+  }
 }
 @media (max-width: 345px) {
-  .status-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .status-icon { --status-icon-size: 32px; }
+  .status-options { --status-icon-size: 32px; }
 }
 </style>
 </head>
