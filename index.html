@@ -2509,7 +2509,7 @@ function characters(text) {
 
 function firstVisit() {
   return {
-    wishes: ["平安健康", "天天开心", "天天开心", "天天开心", "天天开心"]
+    wishes: ["拿下大结果", "天天开心", "身体健康", "一路向阳"]
       .map((text, index) => ({ id: `first-${index}`, text })),
     starsComplete: false,
     letterComplete: false
@@ -2577,7 +2577,7 @@ function updateGifts() {
 }
 
 function visibleWishes() {
-  return [...state.wishes, ...publicWishes];
+  return shareWishes ? publicWishes : state.wishes;
 }
 
 function renderWishList(focusIndex = -1) {
@@ -2661,7 +2661,7 @@ const tree = createTree(byId("tree-canvas"), {
     }
   }
 });
-tree.setWishes(state.wishes);
+tree.setWishes(visibleWishes());
 updateGifts();
 if (storageFailed) showStorageNotice();
 addEventListener("resize", hideWishTag);
