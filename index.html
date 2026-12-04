@@ -343,18 +343,6 @@ h1, h2, p { margin: 0; }
 }
 .icon-button:hover { background: #604057; border-color: #d5b47db0; }
 .icon-button svg { width: 20px; height: 20px; }
-.welcome-music-button {
-  position: absolute;
-  z-index: 4;
-  top: max(clamp(12px, 2.7vw, 34px), env(safe-area-inset-top));
-  right: max(clamp(12px, 2.7vw, 34px), env(safe-area-inset-right));
-  background: #f7e6df;
-  color: #784b5c;
-  border-color: #b3916380;
-}
-.welcome-music-button:hover { background: #eed5d6; border-color: #ad8371; }
-.nickname-paper { position: relative; }
-.nickname-paper .welcome-music-button { top: 10px; right: 10px; }
 .reveal { opacity: 0; visibility: hidden; }
 .scene.ready .reveal { opacity: 1; visibility: visible; transition: opacity .8s ease; }
 .night-title {
@@ -1460,9 +1448,6 @@ h1, h2, p { margin: 0; }
 
 <dialog id="nickname-dialog" class="dialog nickname-dialog" aria-labelledby="nickname-heading">
   <div class="nickname-paper letter-paper dialog-scroll">
-    <button type="button" class="icon-button welcome-music-button" id="welcome-music-button" data-music-toggle aria-label="开启音乐" aria-pressed="false" title="开启音乐">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-muted"/></svg>
-    </button>
     <svg class="nickname-seal" viewBox="0 0 100 100" aria-hidden="true"><use href="#reindeer-seal"/></svg>
     <h2 id="nickname-heading" tabindex="-1" autofocus>你的昵称是？</h2>
     <form id="nickname-form">
@@ -1650,7 +1635,7 @@ h1, h2, p { margin: 0; }
   <canvas id="tree-canvas" class="tree-canvas" aria-hidden="true"></canvas>
   <div class="night-frame" aria-hidden="true"></div>
   <div class="scene-tools" aria-label="场景控制">
-    <button type="button" class="icon-button" id="music-button" data-music-toggle aria-label="开启音乐" aria-pressed="false" title="开启音乐">
+    <button type="button" class="icon-button" id="music-button" aria-label="开启音乐" aria-pressed="false" title="开启音乐">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-music"/></svg>
     </button>
     <button type="button" class="icon-button" id="restart-button" aria-label="重新开始" title="重新开始">
@@ -1839,7 +1824,7 @@ h1, h2, p { margin: 0; }
 
 <div class="transition-light" id="transition-light" aria-hidden="true"></div>
 <p class="notice" id="notice" role="status" hidden></p>
-<!-- 圣诞音乐在页面打开时尝试播放，访客操作时重试。 -->
+<!-- 点火漆印拆信时播放圣诞音乐。 -->
 <audio id="christmas-audio" src="./christmas.mp3" loop preload="auto"></audio>
 <script>
 "use strict";
@@ -2833,7 +2818,7 @@ const keyboardStar = byId("keyboard-star");
 const flash = byId("transition-light");
 const audio = byId("christmas-audio");
 const hasAudioSource = audio.hasAttribute("src");
-const musicButtons = document.querySelectorAll("[data-music-toggle]");
+const musicButton = byId("music-button");
 const wishButton = byId("wish-gift");
 const letterButton = byId("letter-gift");
 const wishDialog = byId("wish-dialog");
@@ -2863,6 +2848,7 @@ let tagTimer;
 let switching = false;
 let composing = false;
 let musicEnabled = true;
+let retryMusicOnTap = false;
 let audioRequestId = 0;
 let letterFrame = 0;
 let nextWishSerial = 0;
@@ -3130,36 +3116,36 @@ if (shareWishes) {
   setInterval(refreshSharedWishes, 12000);
 }
 
-function updateMusicButtons() {
+function updateMusicButton() {
   const playing = !audio.paused && !audio.muted;
   const label = playing ? "静音" : "开启音乐";
-  for (const button of musicButtons) {
-    button.setAttribute("aria-pressed", String(playing));
-    button.setAttribute("aria-label", label);
-    button.title = label;
-    button.querySelector("use").setAttribute("href", playing ? "#icon-music" : "#icon-muted");
-  }
+  musicButton.setAttribute("aria-pressed", String(playing));
+  musicButton.setAttribute("aria-label", label);
+  musicButton.title = label;
+  musicButton.querySelector("use").setAttribute("href", playing ? "#icon-music" : "#icon-muted");
 }
 
 async function playMusic(reportFailure = false) {
   if (!hasAudioSource || !musicEnabled || (!audio.paused && !audio.muted)) return;
   const requestId = ++audioRequestId;
+  retryMusicOnTap = false;
   audio.muted = false;
   try {
     await audio.play();
-  } catch {
-    if (requestId === audioRequestId && reportFailure) {
-      notify("音乐暂时无法播放，请稍后再试。");
-    }
+  } catch (error) {
+    if (requestId !== audioRequestId) return;
+    retryMusicOnTap = error?.name === "NotAllowedError" || error?.name === "AbortError";
+    if (reportFailure) notify("音乐暂时无法播放，请稍后再试。");
   }
-  if (requestId === audioRequestId) updateMusicButtons();
+  if (requestId === audioRequestId) updateMusicButton();
 }
 
 function stopMusic() {
   audioRequestId += 1;
+  retryMusicOnTap = false;
   audio.pause();
   if (audio.readyState >= 1) audio.currentTime = 0;
-  updateMusicButtons();
+  updateMusicButton();
 }
 
 function toggleMusic() {
@@ -3168,19 +3154,24 @@ function toggleMusic() {
     void playMusic(true);
   } else {
     audioRequestId += 1;
+    retryMusicOnTap = false;
     audio.pause();
-    updateMusicButtons();
+    updateMusicButton();
   }
 }
 
-for (const button of musicButtons) {
-  button.addEventListener("click", toggleMusic);
-  button.hidden = !hasAudioSource;
-}
+musicButton.addEventListener("click", toggleMusic);
+musicButton.hidden = !hasAudioSource;
 for (const event of ["play", "playing", "pause", "volumechange", "error"]) {
-  audio.addEventListener(event, updateMusicButtons);
+  audio.addEventListener(event, updateMusicButton);
 }
-updateMusicButtons();
+scene.addEventListener("click", event => {
+  // Retry with a fresh gesture if the browser declined the seal's play request.
+  if (retryMusicOnTap && event.isTrusted && !event.target.closest(".scene-tools")) {
+    void playMusic();
+  }
+}, { capture: true });
+updateMusicButton();
 
 const nicknameDialog = byId("nickname-dialog");
 const nicknameForm = byId("nickname-form");
@@ -3208,7 +3199,6 @@ function updateNicknameButton() {
 }
 
 nicknameInput.addEventListener("input", updateNicknameButton);
-nicknameInput.addEventListener("click", () => { void playMusic(); });
 nicknameInput.addEventListener("compositionstart", () => {
   composingNickname = true;
   updateNicknameButton();
@@ -3230,12 +3220,10 @@ nicknameForm.addEventListener("submit", (event) => {
   updateNicknameButton();
   const nickname = nicknameInput.value.trim();
   if (!nickname) return;
-  void playMusic();
   byId("recipient-name").textContent = nickname;
   byId("night-recipient").textContent = nickname;
   opening.classList.remove("awaiting-recipient");
   nicknameDialog.close();
-  opening.append(byId("welcome-music-button"));
   seal.focus({ preventScroll: true });
 });
 
@@ -3296,13 +3284,13 @@ letterButton.addEventListener("click", openStatusDialog);
 nicknameInput.value = "";
 statusForm.reset();
 nicknameDialog.showModal();
-void playMusic();
 
 seal.addEventListener("click", () => {
   if (nicknameDialog.open || switching || !scene.hidden) return;
   switching = true;
-  seal.disabled = true;
+  // Start directly inside the seal click so mobile browsers receive the user gesture.
   void playMusic();
+  seal.disabled = true;
   flash.classList.add("flashing");
   setTimeout(() => {
     opening.hidden = true;
@@ -3332,7 +3320,6 @@ byId("restart-button").addEventListener("click", () => {
   document.querySelector('meta[name="theme-color"]').content = "#f5efe5";
   seal.disabled = false;
   seal.focus({ preventScroll: true });
-  void playMusic();
 });
 
 function bindDialog(dialog, trigger) {
