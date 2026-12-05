@@ -893,7 +893,6 @@ h1, h2, p { margin: 0; }
 }
 .nickname-paper h2:focus { outline: none; }
 #nickname-form { display: grid; justify-items: center; gap: 16px; margin-top: 19px; }
-.nickname-history-note { margin: -4px 0 0; color: #75595a; font: .78rem/1.55 var(--sans); }
 #nickname-input {
   width: 100%;
   min-height: 48px;
@@ -1621,7 +1620,6 @@ h1, h2, p { margin: 0; }
       <input type="text" id="nickname-input" dir="auto" placeholder="输入你的昵称" enterkeyhint="go" autocomplete="off" aria-describedby="nickname-limit" required>
       <span id="nickname-limit" class="sr-only">最多 24 个字符</span>
       <button type="submit" class="pill" id="nickname-submit" disabled>查看我的信封 <span aria-hidden="true">✦</span></button>
-      <p class="nickname-history-note" id="nickname-history-note" hidden>昵称、所选状态和提交的愿望会保存在活动后台，供活动设计者查看。</p>
     </form>
   </div>
 </dialog>
@@ -3524,7 +3522,6 @@ statusForm.addEventListener("submit", event => {
 letterButton.addEventListener("click", openStatusDialog);
 
 nicknameInput.value = "";
-byId("nickname-history-note").hidden = !shareWishes;
 statusForm.reset();
 nicknameDialog.showModal();
 
