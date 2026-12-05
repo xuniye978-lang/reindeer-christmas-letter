@@ -893,6 +893,7 @@ h1, h2, p { margin: 0; }
 }
 .nickname-paper h2:focus { outline: none; }
 #nickname-form { display: grid; justify-items: center; gap: 16px; margin-top: 19px; }
+.nickname-history-note { margin: -4px 0 0; color: #75595a; font: .78rem/1.55 var(--sans); }
 #nickname-input {
   width: 100%;
   min-height: 48px;
@@ -1455,6 +1456,7 @@ h1, h2, p { margin: 0; }
       <input type="text" id="nickname-input" dir="auto" placeholder="输入你的昵称" enterkeyhint="go" autocomplete="off" aria-describedby="nickname-limit" required>
       <span id="nickname-limit" class="sr-only">最多 24 个字符</span>
       <button type="submit" class="pill" id="nickname-submit" disabled>查看我的信封 <span aria-hidden="true">✦</span></button>
+      <p class="nickname-history-note" id="nickname-history-note" hidden>昵称、所选状态和提交的愿望会保存在活动后台，供活动设计者查看。</p>
     </form>
   </div>
 </dialog>
@@ -2857,6 +2859,7 @@ let sharedRevision = 0;
 let sharedRefresh;
 let publishingWish = false;
 let retryWish;
+let currentVisit;
 const deletingWishes = new Set();
 const wishTokens = new Map();
 const state = readState();
@@ -3053,20 +3056,52 @@ function wishFeedback(message) {
   feedback.hidden = !message;
 }
 
-async function wishRpc(name, args, post = true) {
+async function wishRpc(name, args, post = true, { keepalive = false } = {}) {
   const endpoint = `${wishStorageOrigin}/rest/v1/rpc/${name}`;
   const url = post ? endpoint : `${endpoint}?${new URLSearchParams(args)}`;
   const headers = { apikey: wishStorageKey };
   const signal = AbortSignal.timeout?.(8000);
-  const request = { headers, signal, cache: "no-store" };
+  const request = { headers, signal, keepalive, cache: "no-store" };
   if (post) {
     headers["Content-Type"] = "application/json";
     request.method = "POST";
     request.body = JSON.stringify(args);
   }
   const response = await fetch(url, request);
-  if (!response.ok) throw new Error(`Wish sync returned ${response.status}`);
+  if (!response.ok) {
+    const error = new Error(`Wish sync returned ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
   return response.json();
+}
+
+function createWriteToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function recordVisit(rpc, details = {}) {
+  if (!currentVisit) return;
+  const args = { ...currentVisit, ...details };
+  const options = { keepalive: true };
+  try {
+    await wishRpc(rpc, args, true, options);
+  } catch (error) {
+    if (error.status && error.status < 500) return;
+    // Keep the same visit and event IDs if a request needs to be retried.
+    setTimeout(() => { void wishRpc(rpc, args, true, options).catch(() => {}); }, 600);
+  }
+}
+
+function startVisit(nickname) {
+  if (!shareWishes || !globalThis.crypto?.randomUUID) return;
+  currentVisit = {
+    p_visit_id: crypto.randomUUID(),
+    p_visit_token: createWriteToken(),
+    p_nickname: nickname
+  };
+  void recordVisit("christmas_record_visit");
 }
 
 function refreshSharedWishes() {
@@ -3220,6 +3255,7 @@ nicknameForm.addEventListener("submit", (event) => {
   updateNicknameButton();
   const nickname = nicknameInput.value.trim();
   if (!nickname) return;
+  startVisit(nickname);
   byId("recipient-name").textContent = nickname;
   byId("night-recipient").textContent = nickname;
   opening.classList.remove("awaiting-recipient");
@@ -3276,12 +3312,16 @@ statusForm.addEventListener("submit", event => {
   if (!mood) return;
   visitorMood = mood;
   visitorNote = byId("status-note").value.trim();
+  if (currentVisit) {
+    void recordVisit("christmas_record_visit_status", { p_event_id: crypto.randomUUID(), p_status: mood });
+  }
   statusDialog.close();
   void openLetter(mood);
 });
 letterButton.addEventListener("click", openStatusDialog);
 
 nicknameInput.value = "";
+byId("nickname-history-note").hidden = !shareWishes;
 statusForm.reset();
 nicknameDialog.showModal();
 
@@ -3377,14 +3417,12 @@ wishInput.addEventListener("keydown", (event) => {
 
 async function publishSharedWish(text, ornament) {
   if (retryWish?.text !== text || retryWish.ornament !== ornament) {
-    const bytes = crypto.getRandomValues(new Uint8Array(32));
-    const token = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
-    retryWish = { id: crypto.randomUUID(), text, token, ornament };
+    retryWish = { id: crypto.randomUUID(), text, token: createWriteToken(), ornament };
   }
   const { id, token } = retryWish;
   saveWishToken(id, token);
-  const wish = await wishRpc("christmas_add_wish_v2", {
-    p_id: id, p_text: text, p_delete_token: token, p_ornament: ornament
+  const wish = await wishRpc(currentVisit ? "christmas_add_wish_v3" : "christmas_add_wish_v2", {
+    p_id: id, p_text: text, p_delete_token: token, p_ornament: ornament, ...currentVisit
   });
   if (wish?.id !== id || wish.text !== text || wish.ornament !== ornament) {
     throw new Error("Invalid wish confirmation");
