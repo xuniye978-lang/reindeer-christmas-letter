@@ -1182,6 +1182,31 @@ h1, h2, p { margin: 0; }
 @media (max-height: 570px) {
   #gift-dock .gift-image { width: clamp(48px, min(13vh, 22vw), 64px); }
 }
+.blindbox-count {
+  margin: -3px 0 12px;
+  color: #e8cfbc;
+  font: .84rem/1.45 var(--sans);
+}
+.blindbox-collection {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin: 3px 0 11px;
+}
+.blindbox-collection button {
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid #d7a87e70;
+  border-radius: 9px;
+  color: #f5e5d5;
+  background: #524057;
+  font: .82rem/1.2 var(--sans);
+}
+.blindbox-collection button[aria-pressed="true"] {
+  border-color: #ecd097;
+  background: #6e4d62;
+}
 </style>
 </head>
 <body>
@@ -1787,11 +1812,12 @@ h1, h2, p { margin: 0; }
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg>
     </button>
     <h2 id="blindbox-title" tabindex="-1">圣诞盲盒</h2>
+    <p class="blindbox-count" id="blindbox-count" role="status">正在读取抽盒记录…</p>
     <section id="blindbox-sealed">
       <div class="blindbox-stage" aria-hidden="true">
         <img class="blindbox-stage-art" src="./blindbox/pine-roundbox.webp" width="512" height="512" alt="">
       </div>
-      <button type="button" class="pill" id="blindbox-open" autofocus>拆开盲盒 <span aria-hidden="true">✦</span></button>
+      <button type="button" class="pill" id="blindbox-open" disabled autofocus>拆开盲盒 <span aria-hidden="true">✦</span></button>
     </section>
     <section id="blindbox-result" hidden aria-live="polite" aria-atomic="true">
       <figure class="blindbox-card" id="blindbox-figure">
@@ -1801,6 +1827,7 @@ h1, h2, p { margin: 0; }
           <h3 id="blindbox-name" tabindex="-1"></h3>
         </figcaption>
       </figure>
+      <div id="blindbox-collection" class="blindbox-collection" aria-label="抽到的款式" hidden></div>
       <button type="button" class="pill" id="blindbox-redraw">再抽一次</button>
     </section>
   </div>
@@ -3754,94 +3781,226 @@ collectLetter.addEventListener("click", () => {
 });
 
 const blindBoxItems = [{"id": "01", "name": "拍立得小八", "type": "secret", "src": "./blindbox/01-hidden-camera.gif"}, {"id": "02", "name": "麋鹿小铃铛", "type": "ordinary", "src": "./blindbox/02-reindeer-bell.gif"}, {"id": "03", "name": "圣诞帽招呼", "type": "ordinary", "src": "./blindbox/03-santa-greeting.gif"}, {"id": "04", "name": "拐杖糖抱抱", "type": "ordinary", "src": "./blindbox/04-candy-cane.gif"}, {"id": "05", "name": "拆开礼物啦", "type": "ordinary", "src": "./blindbox/05-present.gif"}, {"id": "06", "name": "冬夜翻书", "type": "ordinary", "src": "./blindbox/06-reader.gif"}, {"id": "07", "name": "吉他小八", "type": "secret", "src": "./blindbox/07-hidden-guitar.gif"}];
+const blindBoxDrawLimit = 2;
+const blindBoxDatabaseName = "reindeer-christmas-blindbox";
+const blindBoxStoreName = "collected-items";
+let blindBoxDatabase;
+
+function openBlindBoxDatabase() {
+  if (blindBoxDatabase) return blindBoxDatabase;
+
+  const pending = new Promise((resolve, reject) => {
+    const request = indexedDB.open(blindBoxDatabaseName, 1);
+    let blocked = false;
+    request.onupgradeneeded = () => {
+      if (blocked) request.transaction.abort();
+      else request.result.createObjectStore(blindBoxStoreName);
+    };
+    request.onblocked = () => {
+      blocked = true;
+      reject(new Error("Blind box storage is busy"));
+    };
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const database = request.result;
+      if (blocked) {
+        database.close();
+        return;
+      }
+      const forgetDatabase = () => {
+        if (blindBoxDatabase === pending) blindBoxDatabase = undefined;
+      };
+      database.onclose = forgetDatabase;
+      database.onversionchange = () => {
+        database.close();
+        forgetDatabase();
+      };
+      resolve(database);
+    };
+  });
+
+  blindBoxDatabase = pending;
+  pending.catch(() => {
+    if (blindBoxDatabase === pending) blindBoxDatabase = undefined;
+  });
+  return pending;
+}
+
+async function getBlindBoxCollection(makeDraw = false) {
+  const database = await openBlindBoxDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(blindBoxStoreName, makeDraw ? "readwrite" : "readonly");
+    const store = transaction.objectStore(blindBoxStoreName);
+    const request = store.get("draws");
+    let outcome;
+    let validationError;
+
+    transaction.oncomplete = () => resolve(outcome);
+    transaction.onabort = () => reject(validationError ?? transaction.error ?? new Error("Blind box storage was interrupted"));
+
+    request.onsuccess = () => {
+      try {
+        const ids = request.result === undefined ? [] : request.result;
+        if (!Array.isArray(ids) || ids.length > blindBoxDrawLimit || new Set(ids).size !== ids.length) {
+          throw new Error("Invalid blind box collection");
+        }
+        const collection = ids.map(id => blindBoxItems.find(item => item.id === id));
+        if (collection.some(item => !item)) throw new Error("Unknown item in the blind box collection");
+
+        let awarded = null;
+        if (makeDraw && collection.length < blindBoxDrawLimit) {
+          const available = blindBoxItems.filter(item => !ids.includes(item.id));
+          const ordinary = available.filter(item => item.type === "ordinary");
+          const secret = available.filter(item => item.type === "secret");
+          const pool = !secret.length ? ordinary
+            : !ordinary.length || Math.random() < 0.10 ? secret : ordinary;
+          awarded = pool[Math.floor(Math.random() * pool.length)];
+          if (!awarded) throw new Error("No item available in the blind box");
+          store.put([...ids, awarded.id], "draws");
+          collection.push(awarded);
+        }
+        outcome = { collection, awarded };
+      } catch (error) {
+        validationError = error;
+        transaction.abort();
+      }
+    };
+  });
+}
+
 (() => {
   const gift = byId("blindbox-gift");
   const dialog = byId("blindbox-dialog");
   const title = byId("blindbox-title");
+  const count = byId("blindbox-count");
   const sealed = byId("blindbox-sealed");
   const result = byId("blindbox-result");
   const figure = byId("blindbox-figure");
   const art = byId("blindbox-art");
   const name = byId("blindbox-name");
   const rarity = byId("blindbox-rarity");
+  const collection = byId("blindbox-collection");
   const openButton = byId("blindbox-open");
   const redrawButton = byId("blindbox-redraw");
-  const drawButtons = [openButton, redrawButton];
-  const ordinaryItems = blindBoxItems.filter(item => item.type === "ordinary");
-  const secretItems = blindBoxItems.filter(item => item.type === "secret");
-  const secretChance = 0.10;
-  const openingDelay = 520;
-  let opening = false;
+  let cards = [];
+  let busy = false;
+  let dialogVersion = 0;
   let revealTimer;
 
-  function setOpening(active) {
-    opening = active;
-    sealed.classList.toggle("is-opening", active);
-    sealed.setAttribute("aria-busy", String(active));
-    for (const button of drawButtons) {
-      button.disabled = active;
-    }
+  function setBusy(value) {
+    busy = value;
+    openButton.disabled = value;
+    redrawButton.disabled = value;
+    sealed.setAttribute("aria-busy", String(value));
   }
 
-  function resetBox() {
-    clearTimeout(revealTimer);
-    setOpening(false);
-    sealed.hidden = false;
-    result.hidden = true;
-    art.removeAttribute("src");
-    art.alt = "";
-    name.textContent = "";
-    rarity.textContent = "";
-    delete figure.dataset.rarity;
+  function updateCount() {
+    const remaining = blindBoxDrawLimit - cards.length;
+    count.textContent = remaining ? `还可抽 ${remaining} 次` : "两次已抽完";
   }
 
-  function drawItem() {
-    const pool = Math.random() < secretChance ? secretItems : ordinaryItems;
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
-
-  function revealItem(item) {
-    if (!dialog.open) return;
-    setOpening(false);
+  function showCard(item) {
     figure.dataset.rarity = item.type;
     rarity.textContent = item.type === "secret" ? "隐藏款" : "普通款";
     name.textContent = item.name;
     art.alt = `${item.name}的圣诞动图`;
-    art.src = item.src;
-    sealed.hidden = true;
-    result.hidden = false;
-    name.focus();
-  }
-
-  function openBox(item) {
-    if (!dialog.open || opening || !item) return;
-    title.focus();
-    art.src = item.src;
-    result.hidden = true;
-    sealed.hidden = false;
-    setOpening(true);
-    if (reducedMotion) {
-      revealItem(item);
-    } else {
-      revealTimer = setTimeout(() => revealItem(item), openingDelay);
+    if (art.getAttribute("src") !== item.src) art.src = item.src;
+    for (const button of collection.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.cardId === item.id));
     }
   }
 
-  name.tabIndex = -1;
+  function renderCards(items, selected = items[items.length - 1]) {
+    cards = items;
+    sealed.classList.remove("is-opening");
+    setBusy(false);
+    updateCount();
+    sealed.hidden = cards.length !== 0;
+    result.hidden = cards.length === 0;
+    redrawButton.hidden = cards.length >= blindBoxDrawLimit;
+    collection.hidden = cards.length < 2;
+    collection.replaceChildren();
+    if (cards.length >= 2) {
+      for (const card of cards) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = card.name;
+        button.dataset.cardId = card.id;
+        button.addEventListener("click", () => showCard(card));
+        collection.append(button);
+      }
+    }
+    if (selected) showCard(selected);
+  }
+
+  function showStorageError() {
+    renderCards(cards);
+    setBusy(true);
+    sealed.setAttribute("aria-busy", "false");
+    count.textContent = "暂时无法保存抽盒记录，请关闭弹窗后再试。";
+  }
+
+  async function draw() {
+    if (busy || cards.length >= blindBoxDrawLimit) return;
+    const version = dialogVersion;
+    setBusy(true);
+    title.focus();
+    result.hidden = true;
+    sealed.hidden = false;
+    try {
+      const {collection: updated, awarded} = await getBlindBoxCollection(true);
+      if (!dialog.open || version !== dialogVersion) return;
+      if (!awarded) {
+        renderCards(updated);
+        name.focus();
+        return;
+      }
+      art.src = awarded.src;
+      sealed.classList.add("is-opening");
+      const reveal = () => {
+        if (!dialog.open || version !== dialogVersion) return;
+        renderCards(updated, awarded);
+        name.focus();
+      };
+      if (reducedMotion) reveal();
+      else revealTimer = setTimeout(reveal, 520);
+    } catch {
+      if (dialog.open && version === dialogVersion) showStorageError();
+    }
+  }
+
   bindDialog(dialog, gift);
-  gift.addEventListener("click", () => {
+  gift.addEventListener("click", async () => {
     if (dialog.open) return;
     hideWishTag();
-    resetBox();
+    const version = ++dialogVersion;
+    clearTimeout(revealTimer);
+    cards = [];
+    sealed.classList.remove("is-opening");
+    art.removeAttribute("src");
+    result.hidden = true;
+    sealed.hidden = false;
+    count.textContent = "正在读取抽盒记录…";
+    setBusy(true);
     dialog.showModal();
-    openButton.focus();
+    title.focus();
+    try {
+      const {collection: saved} = await getBlindBoxCollection();
+      if (!dialog.open || version !== dialogVersion) return;
+      renderCards(saved);
+      (saved.length ? name : openButton).focus();
+    } catch {
+      if (dialog.open && version === dialogVersion) showStorageError();
+    }
   });
   dialog.addEventListener("close", () => {
-    if (!dialog.open) resetBox();
+    if (!dialog.open) {
+      dialogVersion += 1;
+      clearTimeout(revealTimer);
+    }
   });
-  for (const button of [openButton, redrawButton]) {
-    button.addEventListener("click", () => openBox(drawItem()));
-  }
+  openButton.addEventListener("click", draw);
+  redrawButton.addEventListener("click", draw);
 })();
 </script>
 </body>
