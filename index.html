@@ -909,16 +909,36 @@ h1, h2, p { margin: 0; }
 .nickname-paper .pill:disabled { opacity: .65; }
 .letter-fetching { margin-top: 21px; color: #745749; font: .95rem/1.5 var(--sans); }
 .letter-body p { white-space: pre-wrap; overflow-wrap: anywhere; }
-.letter-visitor-note {
-  margin-top: 20px;
-  padding: 10px 13px;
-  border-left: 2px solid #b68e6980;
-  background: #d9b6a623;
-  color: #73554e;
-  font: .9rem/1.6 var(--sans);
+.letter-reply {
+  margin-top: 23px;
+  padding-top: 14px;
+  border-top: 1px solid #b68e6970;
+  color: #65434a;
+  font: .9rem/1.45 var(--sans);
 }
-.letter-visitor-note strong { font-weight: 600; }
-.letter-visitor-note p { margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.letter-reply-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+.letter-reply-heading label { font-weight: 650; }
+#letter-note-optional { color: #765e50; font-size: .76rem; }
+#letter-note {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  max-height: 126px;
+  padding: 8px 10px;
+  resize: vertical;
+  border: 1px solid #bc956e;
+  border-radius: 9px;
+  background: #fffaf2;
+  color: #523934;
+  font: 1rem/1.4 var(--sans);
+}
+#letter-note:focus-visible { outline: 2px solid #a2677d; outline-offset: 2px; }
 .status-dialog {
   width: 524px;
   color-scheme: light;
@@ -1021,31 +1041,6 @@ h1, h2, p { margin: 0; }
   transform: rotate(43deg);
 }
 .status-label { white-space: nowrap; }
-.status-message {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 5px 8px;
-  color: #65434a;
-  font-size: .86rem;
-}
-#status-note-optional { margin-left: auto; color: #765e50; font-size: .74rem; }
-#status-note {
-  flex: 1 0 100%;
-  width: 100%;
-  min-height: 53px;
-  max-height: 123px;
-  padding: 8px 10px;
-  resize: vertical;
-  border: 1px solid #bc956e;
-  border-radius: 9px;
-  background: #fffaf2;
-  color: #523934;
-  font-size: 1rem;
-  line-height: 1.4;
-}
-#status-note:focus-visible { outline: 2px solid #a2677d; outline-offset: 2px; }
-#status-note::placeholder { color: #765e50; }
 .status-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1749,11 +1744,6 @@ h1, h2, p { margin: 0; }
           </label>
         </div>
       </fieldset>
-      <div class="status-message">
-        <label class="sr-only" for="status-note">有什么想说的吗</label>
-        <span id="status-note-optional">选填</span>
-        <textarea id="status-note" rows="2" maxlength="320" placeholder="有什么想说的吗" aria-describedby="status-note-optional"></textarea>
-      </div>
       <div class="status-actions">
         <button type="button" id="status-back">返回</button>
         <button type="submit" class="pill" id="status-submit">打开来信 <span aria-hidden="true">✦</span></button>
@@ -1952,14 +1942,17 @@ h1, h2, p { margin: 0; }
       <p>愿你的冬天闪闪发光，愿新的一年，所有的好运都刚好落在你身上。</p>
       <p>圣诞快乐。</p>
     </article>
-    <aside class="letter-visitor-note" id="letter-visitor-note" hidden>
-      <strong>你写下的话</strong>
-      <p id="letter-note-text"></p>
-    </aside>
     <div class="letter-signoff">
       <span class="signature">with love,</span>
       <span>—— 你的老朋友</span>
       <span class="letter-date">2026 · 圣诞夜</span>
+    </div>
+    <div class="letter-reply" id="letter-reply" hidden>
+      <div class="letter-reply-heading">
+        <label for="letter-note">有什么想说的吗</label>
+        <span id="letter-note-optional">选填</span>
+      </div>
+      <textarea id="letter-note" rows="2" maxlength="320" aria-describedby="letter-note-optional"></textarea>
     </div>
     <button type="button" class="pill collect-letter" id="collect-letter">收好这封信 <span aria-hidden="true">✦</span></button>
   </div>
@@ -3429,10 +3422,7 @@ nicknameForm.addEventListener("submit", (event) => {
 function openStatusDialog() {
   if (statusDialog.open || letterDialog.open) return;
   hideWishTag();
-  if (visitorMood) {
-    statusForm.elements.mood.value = visitorMood;
-    byId("status-note").value = visitorNote;
-  }
+  if (visitorMood) statusForm.elements.mood.value = visitorMood;
   statusSubmit.disabled = !statusForm.elements.mood.value;
   statusDialog.showModal();
   statusDialog.querySelector(".dialog-scroll").scrollTop = 0;
@@ -3474,7 +3464,6 @@ statusForm.addEventListener("submit", event => {
   const mood = statusForm.elements.mood.value;
   if (!mood) return;
   visitorMood = mood;
-  visitorNote = byId("status-note").value.trim();
   if (currentVisit) {
     void recordVisit("christmas_record_visit_status", { p_event_id: crypto.randomUUID(), p_status: mood });
   }
@@ -3681,7 +3670,8 @@ wishList.addEventListener("click", async (event) => {
 const letterBody = byId("letter-body");
 const fallbackLetter = Array.from(letterBody.querySelectorAll("p:not(.salutation)"), paragraph => paragraph.textContent);
 const letterFetching = byId("letter-fetching");
-const visitorNoteBox = byId("letter-visitor-note");
+const letterReply = byId("letter-reply");
+const letterNoteInput = byId("letter-note");
 const collectLetter = byId("collect-letter");
 let letterParagraphs = [];
 let readableLetter;
@@ -3700,9 +3690,6 @@ function prepareLetter(template) {
     return { paragraph, text };
   });
   letterBody.replaceChildren(...letterParagraphs.map(({ paragraph }) => paragraph));
-  const quotedNote = visitorNote && !/\{\{\s*留言\s*\}\}/.test(template);
-  visitorNoteBox.hidden = !quotedNote;
-  byId("letter-note-text").textContent = quotedNote ? visitorNote : "";
 }
 
 function finishLetter() {
@@ -3715,7 +3702,10 @@ function finishLetter() {
 
 function writeLetter() {
   finishLetter();
-  if (reducedMotion) return;
+  if (reducedMotion) {
+    letterReply.hidden = false;
+    return;
+  }
   readableLetter = letterBody.cloneNode(true);
   readableLetter.removeAttribute("id");
   readableLetter.className = "sr-only";
@@ -3737,6 +3727,7 @@ function writeLetter() {
     let remaining = Math.max(0, Math.floor((now - started - 200) / millisecondsPerCharacter));
     if (remaining >= total) {
       finishLetter();
+      letterReply.hidden = false;
       return;
     }
     for (const line of lines) {
@@ -3757,7 +3748,8 @@ async function openLetter(mood) {
   const openingNumber = ++letterOpening;
   letterFetching.hidden = false;
   letterBody.hidden = true;
-  visitorNoteBox.hidden = true;
+  letterReply.hidden = true;
+  letterNoteInput.value = visitorNote;
   collectLetter.disabled = true;
   letterDialog.showModal();
   letterDialog.querySelector(".dialog-scroll").scrollTop = 0;
@@ -3771,6 +3763,9 @@ async function openLetter(mood) {
 }
 letterDialog.addEventListener("close", () => {
   if (!letterDialog.open) finishLetter();
+});
+letterNoteInput.addEventListener("input", () => {
+  visitorNote = letterNoteInput.value.trim();
 });
 collectLetter.addEventListener("click", () => {
   state.letterComplete = true;
