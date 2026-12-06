@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>重新抽取圣诞盲盒</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { min-height: 100svh; margin: 0; display: grid; place-items: center; padding: 22px; background: radial-gradient(ellipse at top, #553c65, #17182e 73%); color: #fff5df; font-family: system-ui, sans-serif; }
+    main { width: min(100%, 390px); padding: 28px 22px; border: 1px solid #c8a581; border-radius: 22px; background: #29283f; text-align: center; }
+    h1 { font: 650 clamp(1.3rem, 5.8vw, 1.65rem)/1.35 ui-serif, serif; margin: 0 0 15px; }
+    p { margin: 0 0 18px; line-height: 1.65; color: #f1e1e6; }
+    button, a { display: inline-grid; place-items: center; min-height: 44px; padding: 9px 20px; border-radius: 24px; font: 650 .96rem/1.4 system-ui, sans-serif; }
+    button { background: #e6acc2; color: #291b26; border: 1px solid #f0cbda; cursor: pointer; }
+    button:disabled { opacity: .65; }
+    a { color: #ffdeb5; text-underline-offset: .25em; }
+    :focus-visible { outline: 2px solid #f9dca3; outline-offset: 4px; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>重新抽取圣诞盲盒</h1>
+    <p id="status" role="status">正在确认专用链接…</p>
+    <button type="button" id="reset" hidden>恢复三次抽取机会</button>
+    <a id="workbench" href="./?v=20261206-rotating-box">回到新版圣诞工作台</a>
+    <noscript>请在原来抽过盲盒的手机浏览器中启用 JavaScript。</noscript>
+  </main>
+  <script>
+    const expectedHash = "d2751036211fd0cd5326e6bae08cebef8074d4030ec811b35c40829687dd8d9f";
+    const expiresAt = Date.parse("2026-12-08T15:04:31+00:00");
+    const resetRecord = `personal-retry:${expectedHash}`;
+    const key = location.hash.slice(1);
+    const statusText = document.querySelector("#status");
+    const retryButton = document.querySelector("#reset");
+    const workbench = document.querySelector("#workbench");
+    let authorized = false;
+
+    async function checkLink() {
+      if (Date.now() >= expiresAt) {
+        statusText.textContent = "这条重置链接已过期。";
+        return;
+      }
+      if (!/^[a-f0-9]{64}$/.test(key)) {
+        statusText.textContent = "请从聊天中打开完整的专用重置链接。";
+        return;
+      }
+      const hashed = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
+      const seenHash = Array.from(new Uint8Array(hashed), byte => byte.toString(16).padStart(2, "0")).join("");
+      if (seenHash !== expectedHash) {
+        statusText.textContent = "这条重置链接无效。";
+        return;
+      }
+      authorized = true;
+      statusText.textContent = "这个浏览器会恢复三次抽取机会，盲盒收藏将从头开始。";
+      retryButton.hidden = false;
+    }
+
+    function openExistingDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open("reindeer-christmas-blindbox");
+        let missing = false;
+        request.onupgradeneeded = () => {
+          missing = true;
+          request.transaction.abort();
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => missing ? resolve(null) : reject(request.error);
+      });
+    }
+
+    async function resetDraws() {
+      const database = await openExistingDatabase();
+      if (!database) return "missing";
+      try {
+        if (!database.objectStoreNames.contains("collected-items")) return "missing";
+        return await new Promise((resolve, reject) => {
+          const transaction = database.transaction("collected-items", "readwrite");
+          const store = transaction.objectStore("collected-items");
+          let outcome = "missing";
+          transaction.oncomplete = () => resolve(outcome);
+          transaction.onabort = () => reject(transaction.error ?? new Error("The reset was interrupted"));
+
+          const previousReset = store.get(resetRecord);
+          previousReset.onsuccess = () => {
+            if (previousReset.result !== undefined) {
+              outcome = "used";
+              return;
+            }
+            const draws = store.get("draws:hd-20261206");
+            draws.onsuccess = () => {
+              const prizes = draws.result;
+              if (!Array.isArray(prizes) || prizes.length !== 3 ||
+                  !prizes.every(prize => prize && typeof prize.id === "string" && /^0[1-9]$/.test(prize.id) &&
+                    [null, "left", "right"].includes(prize.motion)) ||
+                  new Set(prizes.map(prize => prize.id)).size !== prizes.length) return;
+              store.add(prizes, resetRecord);
+              store.delete("draws:hd-20261206");
+              outcome = "reset";
+            };
+          };
+        });
+      } finally {
+        database.close();
+      }
+    }
+
+    retryButton.addEventListener("click", async () => {
+      if (!authorized || retryButton.disabled) return;
+      if (Date.now() >= expiresAt) {
+        statusText.textContent = "这条重置链接已过期。";
+        retryButton.hidden = true;
+        return;
+      }
+      retryButton.disabled = true;
+      try {
+        const outcome = await resetDraws();
+        if (outcome === "missing") {
+          statusText.textContent = "这个浏览器里没有找到已抽满三次的记录。请用上次抽盲盒的手机浏览器打开。";
+          retryButton.disabled = false;
+          return;
+        }
+        statusText.textContent = outcome === "reset"
+          ? "已恢复三次抽取机会，正在打开新版圣诞工作台。"
+          : "这个浏览器已经用过这条链接。可以回到工作台查看抽取结果。";
+        retryButton.hidden = true;
+        history.replaceState(null, "", location.pathname);
+        if (outcome === "reset") location.replace(workbench.href);
+        else workbench.focus();
+      } catch {
+        statusText.textContent = "暂时无法读取抽取记录，请刷新后再试。";
+        retryButton.disabled = false;
+      }
+    });
+
+    checkLink().catch(() => {
+      statusText.textContent = "当前浏览器无法确认链接，请用上次抽盲盒的手机浏览器打开。";
+    });
+  </script>
+</body>
+</html>
