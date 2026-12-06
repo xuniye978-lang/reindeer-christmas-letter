@@ -4151,7 +4151,7 @@ const companionDetails = {
     "paper": "lilac"
   }
 };
-const blindBoxDrawLimit = 2;
+const blindBoxDrawLimit = 3;
 const blindBoxDatabaseName = "reindeer-christmas-blindbox";
 const blindBoxStoreName = "collected-items";
 let blindBoxDatabase;
@@ -4290,7 +4290,7 @@ async function getBlindBoxCollection(makeDraw = false) {
 
   function updateCount() {
     const remaining = blindBoxDrawLimit - cards.length;
-    count.textContent = remaining ? `还可抽 ${remaining} 次` : "两次已抽完";
+    count.textContent = remaining ? `还可抽 ${remaining} 次` : "三次已抽完";
   }
 
   function setCardSide(showBack) {
