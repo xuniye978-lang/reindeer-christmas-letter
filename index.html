@@ -1095,133 +1095,6 @@ h1, h2, p { margin: 0; }
 .blindbox-panel { padding: 24px clamp(16px, 5vw, 32px) 22px; }
 .blindbox-panel h2 { margin: 1px 34px 13px; font-size: clamp(1.38rem, 6vw, 1.78rem); }
 .blindbox-panel .pill { min-height: 43px; }
-.blindbox-stage {
-  position: relative;
-  isolation: isolate;
-  margin: 0 auto 15px;
-  width: min(100%, 270px, 53dvh);
-  aspect-ratio: 7 / 6;
-  overflow: hidden;
-  border: 1px solid #fff1c4;
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 17% 26%, #fff9e5 2px, transparent 3px),
-    radial-gradient(circle at 83% 20%, #fff9e5 2px, transparent 3px),
-    radial-gradient(circle at 91% 47%, #fff9e5 1px, transparent 2px),
-    radial-gradient(ellipse at 50% 132%, #fff6e3 50%, transparent 50.5%),
-    radial-gradient(ellipse at 50% 40%, var(--box-halo, #fff4df), #eee2f0 57%, #c8b3de);
-}
-.blindbox-stage::before {
-  position: absolute;
-  bottom: 11%;
-  left: 15%;
-  width: 70%;
-  height: 14%;
-  content: "";
-  background: radial-gradient(ellipse, #89635759, transparent 69%);
-}
-.blindbox-package { position: absolute; inset: 0; transform-origin: 50% 84%; }
-.blindbox-box-piece { position: absolute; isolation: isolate; }
-.blindbox-box-piece img { display: block; width: 100%; height: auto; }
-.blindbox-box-piece::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-  background: var(--box-paper, transparent);
-  mask: var(--paper-mask) center / 100% 100% no-repeat;
-  mix-blend-mode: color;
-  transition: background-color .25s ease;
-}
-.blindbox-box-base { left: 25%; bottom: 10%; width: 50%; z-index: 3; }
-.blindbox-box-lid { left: 23.5%; bottom: 63%; width: 53%; z-index: 4; }
-.blindbox-package .blindbox-opening-prize {
-  position: absolute;
-  display: block;
-  z-index: 2;
-  left: 35%;
-  bottom: 33%;
-  width: 30%;
-  height: auto;
-  aspect-ratio: 304 / 322;
-  box-sizing: border-box;
-  object-fit: cover;
-  border: 3px solid #fffbec;
-  border-radius: 9px;
-  background: #f7ced4;
-  box-shadow: 0 4px 12px #91553f75;
-  opacity: 0;
-}
-.blindbox-box-glow {
-  position: absolute;
-  z-index: 3;
-  left: 15%;
-  bottom: 43%;
-  width: 70%;
-  height: 28%;
-  opacity: 0;
-  background: radial-gradient(ellipse, #fffde7 0%, #ffd15e 22%, #ffd57780 46%, transparent 71%);
-}
-.blindbox-sparks {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-}
-.blindbox-sparks span {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  color: var(--spark-color, #d79b36);
-  font: 700 20px/1 system-ui, sans-serif;
-  text-shadow: 0 0 8px #fff4bf;
-  opacity: 0;
-}
-.is-opening .blindbox-package { animation: blindbox-bounce var(--blindbox-opening-duration) ease both; }
-.is-opening .blindbox-box-lid { animation: blindbox-lift var(--blindbox-opening-duration) ease-out both; }
-.is-opening .blindbox-box-glow { animation: blindbox-glow var(--blindbox-opening-duration) ease-out both; }
-.is-opening .blindbox-opening-prize { animation: blindbox-prize var(--blindbox-opening-duration) ease-out both; }
-.is-opening .blindbox-sparks span { animation: blindbox-spark var(--blindbox-opening-duration) ease-out both; }
-@keyframes blindbox-bounce {
-  0%, 100% { transform: none; }
-  12% { transform: rotate(-3deg) scale(1.02, .96); }
-  24% { transform: rotate(3deg) scale(.97, 1.02); }
-  34% { transform: translateY(-4%) scale(.99, 1.04); }
-  48% { transform: translateY(2%) scale(1.02, .98); }
-  61% { transform: none; }
-}
-@keyframes blindbox-lift {
-  0% { opacity: 1; transform: none; }
-  24% { transform: translateY(-4%) rotate(-3deg); }
-  40% { transform: translate(24%, -23%) rotate(13deg) scale(.86); }
-  64% { opacity: 1; transform: translate(43%, -29%) rotate(23deg) scale(.62); }
-  88%, 100% { opacity: 0; transform: translate(67%, -78%) rotate(40deg) scale(.42); }
-}
-@keyframes blindbox-glow {
-  0%, 14%, 100% { opacity: 0; transform: scale(.78, .3); }
-  26% { opacity: .75; transform: scale(.88, .3); }
-  44% { opacity: 1; transform: translateY(-26%) scale(1.02, 1.7); }
-  78% { opacity: .4; transform: translateY(-15%) scale(1.08, 1.2); }
-}
-@keyframes blindbox-prize {
-  0%, 32% { opacity: 0; transform: translateY(18%) rotate(-16deg) scale(.65); z-index: 2; }
-  44% { opacity: 1; }
-  55% { z-index: 2; }
-  60% { z-index: 5; }
-  69% { transform: translate(-21%, -62%) rotate(-8deg) scale(1.18); }
-  87%, 100% { opacity: 1; transform: translate(-8%, -50%) rotate(-3deg) scale(1.12); z-index: 5; }
-}
-@keyframes blindbox-spark {
-  0%, 28% { opacity: 0; transform: translate(var(--start-x), var(--start-y)) scale(.25); }
-  44% { opacity: 1; }
-  72% { opacity: .9; }
-  100% { opacity: 0; transform: translateY(-11px) rotate(60deg) scale(.8); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .blindbox-box-piece::after { transition: none; }
-  .is-opening .blindbox-package, .is-opening .blindbox-box-lid, .is-opening .blindbox-box-glow,
-  .is-opening .blindbox-opening-prize, .is-opening .blindbox-sparks span { animation: none; }
-}
-
 .blindbox-card {
   width: min(100%, 246px, 40dvh);
   margin: 0 auto 13px;
@@ -1834,6 +1707,7 @@ html[lang="en"] .wish-ornament-tile { text-align: center; }
   html[lang="en"] .status-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>
+<link rel="stylesheet" href="./blindbox/packaging/box.css">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -2449,27 +2323,33 @@ html[lang="en"] .wish-ornament-tile { text-align: center; }
     <h2 id="blindbox-title" tabindex="-1">圣诞盲盒</h2>
     <p class="blindbox-count" id="blindbox-count" role="status">正在读取抽盒记录…</p>
     <section id="blindbox-sealed">
-      <div class="blindbox-stage" aria-hidden="true">
-        <div class="blindbox-package">
-          <div class="blindbox-box-piece blindbox-box-base" style="--paper-mask: url('./blindbox/opening-box-base-tint.webp')">
-            <img src="./blindbox/opening-box-base.webp" width="510" height="582" alt="">
+      <div class="package-stage" id="blindbox-package-stage" tabindex="0" role="group" aria-label="可旋转的圣诞盲盒" aria-describedby="blindbox-package-hint blindbox-package-keyboard">
+        <div class="package-perspective" aria-hidden="true">
+          <div class="package-shell">
+            <div class="package-cube" id="blindbox-package-cube">
+              <div class="package-face face-front"><img src="./blindbox/packaging/front.webp" alt="" draggable="false"><p class="cover-title">小八的圣诞</p></div>
+              <div class="package-face face-right"><img src="./blindbox/packaging/right.webp" alt="" draggable="false"></div>
+              <div class="package-face face-back" id="blindbox-package-print"><div class="paper-guide"><h3>圣诞图鉴</h3><ul class="guide-grid" id="blindbox-package-print-list"></ul></div></div>
+              <div class="package-face face-left"><img src="./blindbox/packaging/left.webp" alt="" draggable="false"></div>
+              <div class="package-face face-top"><div class="lid-paper"><img src="./blindbox/packaging/top.webp" alt="" draggable="false"></div></div>
+              <div class="package-face face-bottom"></div>
+              <img class="rising-card" id="blindbox-opening-prize" width="304" height="322" alt="" draggable="false">
+            </div>
           </div>
-          <div class="blindbox-box-glow"></div>
-          <div class="blindbox-box-piece blindbox-box-lid" style="--paper-mask: url('./blindbox/opening-box-lid-tint.webp')">
-            <img src="./blindbox/opening-box-lid.webp" width="510" height="251" alt="">
-          </div>
-          <img class="blindbox-opening-prize" id="blindbox-opening-prize" width="304" height="322" alt="">
-        </div>
-        <div class="blindbox-sparks">
-          <span style="--x:9%;--y:31%;--start-x:72px;--start-y:50px;--spark-color:#d65b6c">✦</span>
-          <span style="--x:20%;--y:16%;--start-x:55px;--start-y:67px;--spark-color:#278969">❄</span>
-          <span style="--x:41%;--y:10%;--start-x:16px;--start-y:74px">✧</span>
-          <span style="--x:65%;--y:14%;--start-x:-31px;--start-y:64px;--spark-color:#d65b6c">✦</span>
-          <span style="--x:86%;--y:33%;--start-x:-68px;--start-y:46px;--spark-color:#278969">✦</span>
-          <span style="--x:76%;--y:48%;--start-x:-52px;--start-y:22px">❄</span>
         </div>
       </div>
-      <button type="button" class="pill" id="blindbox-open" disabled autofocus>拆开盲盒 <span aria-hidden="true">✦</span></button>
+      <p class="package-hint" id="blindbox-package-hint">左右拖动纸盒，转一圈看看。</p>
+      <span class="sr-only" id="blindbox-package-keyboard">也可以用左右方向键旋转。</span>
+      <div class="result-actions">
+        <button type="button" class="pill" id="blindbox-open" disabled autofocus>拆开盲盒 <span aria-hidden="true">✦</span></button>
+        <button type="button" class="card-action" id="blindbox-package-return" hidden>回到收藏</button>
+      </div>
+      <section class="package-atlas" id="blindbox-package-atlas" aria-labelledby="blindbox-package-atlas-heading" hidden>
+        <div class="paper-guide">
+          <h3 id="blindbox-package-atlas-heading">圣诞图鉴</h3>
+          <ul class="guide-grid" id="blindbox-package-guide"></ul>
+        </div>
+      </section>
     </section>
     <section id="blindbox-collectible" hidden>
       <div id="blindbox-card-paper" class="card-holder">
@@ -2543,6 +2423,9 @@ html[lang="en"] .wish-ornament-tile { text-align: center; }
         <button type="button" class="pill" id="blindbox-redraw">再抽一次</button>
       </div>
     </section>
+    <div class="result-actions package-preview-action" id="blindbox-package-shortcut" hidden>
+      <button type="button" class="card-action" id="blindbox-show-package">查看包装</button>
+    </div>
     <div id="blindbox-collection" class="blindbox-collection" role="group" aria-label="抽到的款式" hidden></div>
   </div>
 </dialog>
@@ -3827,6 +3710,13 @@ const christmasEnglish = {
     "关闭圣诞盲盒": "Close Christmas blind box",
     "正在读取抽盒记录…": "Loading your draws…",
     "拆开盲盒": "Open the box",
+    "可旋转的圣诞盲盒": "Rotating Christmas blind box",
+    "左右拖动纸盒，转一圈看看。": "Drag the box left or right to turn it.",
+    "也可以用左右方向键旋转。": "You can also turn it with the left and right arrow keys.",
+    "圣诞图鉴": "Christmas collection",
+    "查看包装": "View packaging",
+    "回到收藏": "Back to collection",
+    "隐藏款剪影": "Secret edition silhouette",
     "小八的圣诞": "Hachi's Christmas",
     "小八的圣诞手记": "Hachi's Christmas Notes",
     "随身小物": "Little keepsake",
@@ -5045,6 +4935,12 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
   const sealed = byId("blindbox-sealed");
   const outerPrize = byId("blindbox-opening-prize");
   const openButton = byId("blindbox-open");
+  const packageStage = byId("blindbox-package-stage");
+  const packageCube = byId("blindbox-package-cube");
+  const packageAtlas = byId("blindbox-package-atlas");
+  const packageShortcut = byId("blindbox-package-shortcut");
+  const viewPackage = byId("blindbox-show-package");
+  const backToCollection = byId("blindbox-package-return");
   const companion = byId("blindbox-collectible");
   const paper = byId("blindbox-card-paper");
   const turntable = byId("blindbox-turntable");
@@ -5071,7 +4967,7 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
   const tearDuration = 1190;
   const prizePalettes = { "01": "rose", "02": "mint", "03": "honey", "04": "rose", "05": "ice", "06": "honey", "07": "ice", "08": "rose", "09": "mint" };
   const sections = [sealed, companion, inner, result];
-  const actions = [openButton, flipButton, nextButton, tearButton, bagCardButton, redrawButton, resultCardButton];
+  const actions = [openButton, flipButton, nextButton, tearButton, bagCardButton, redrawButton, resultCardButton, viewPackage, backToCollection];
   sealed.style.setProperty("--blindbox-opening-duration", `${openingDuration}ms`);
   inner.style.setProperty("--tear-duration", `${tearDuration}ms`);
 
@@ -5082,6 +4978,9 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
   let stageTimer;
   let videoRequest = 0;
   let swipe;
+  const initialPackageAngle = -25;
+  let packageAngle = initialPackageAngle;
+  let packageDrag;
 
   function isCurrent(version) {
     return dialog.open && version === dialogVersion;
@@ -5104,6 +5003,82 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
     return useEnglish ? christmasEnglish.cards[card.id].name : card.name;
   }
 
+  function renderPackageGuide() {
+    const guide = byId("blindbox-package-guide");
+    if (guide.childElementCount) return;
+    const printed = byId("blindbox-package-print-list");
+    const ordered = [...blindBoxItems.filter(card => card.type === "ordinary"), ...blindBoxItems.filter(card => card.type === "secret")];
+    for (const card of ordered) {
+      const secret = card.type === "secret";
+      const item = document.createElement("li");
+      const picture = document.createElement("div");
+      const img = document.createElement("img");
+      const label = document.createElement("span");
+      item.className = "guide-item";
+      item.dataset.kind = secret ? "silhouette" : "photo";
+      item.toggleAttribute("data-secret", secret);
+      picture.className = "guide-pic";
+      img.src = `./blindbox/packaging/guide/${card.id}.${secret ? "png" : "webp"}`;
+      img.alt = secret ? tr("隐藏款剪影") : "";
+      img.draggable = false;
+      label.className = "guide-name";
+      label.textContent = secret ? tr("隐藏款") : cardDisplayName(card);
+      picture.append(img);
+      item.append(picture, label);
+      guide.append(item);
+      printed.append(item.cloneNode(true));
+    }
+  }
+
+  const normalizeAngle = angle => ((angle + 180) % 360 + 360) % 360 - 180;
+
+  function rotatePackage(angle) {
+    packageAngle = angle;
+    packageCube.style.setProperty("--yaw", `${angle}deg`);
+  }
+
+  function updatePackageAtlas() {
+    packageAtlas.hidden = Math.abs(normalizeAngle(packageAngle - 180)) >= 42;
+  }
+
+  function resetPackage() {
+    packageDrag = undefined;
+    packageStage.removeAttribute("data-dragging");
+    rotatePackage(packageAngle + normalizeAngle(initialPackageAngle - packageAngle));
+    packageAtlas.hidden = true;
+  }
+
+  packageStage.addEventListener("pointerdown", event => {
+    if (busy || !event.isPrimary || event.button !== 0) return;
+    packageDrag = { id: event.pointerId, startX: event.clientX, angle: packageAngle };
+    packageStage.setPointerCapture(event.pointerId);
+  });
+
+  packageStage.addEventListener("pointermove", event => {
+    if (event.pointerId !== packageDrag?.id) return;
+    const dx = event.clientX - packageDrag.startX;
+    if (!packageStage.hasAttribute("data-dragging") && Math.abs(dx) < 4) return;
+    packageStage.setAttribute("data-dragging", "");
+    rotatePackage(packageDrag.angle + dx * .86);
+  });
+
+  function finishPackageDrag(event) {
+    if (event.pointerId !== packageDrag?.id) return;
+    packageDrag = undefined;
+    packageStage.removeAttribute("data-dragging");
+    if (!busy) updatePackageAtlas();
+  }
+
+  packageStage.addEventListener("pointerup", finishPackageDrag);
+  packageStage.addEventListener("pointercancel", finishPackageDrag);
+  packageStage.addEventListener("lostpointercapture", finishPackageDrag);
+  packageStage.addEventListener("keydown", event => {
+    if (busy || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    rotatePackage(packageAngle + (event.key === "ArrowLeft" ? -32 : 32));
+    updatePackageAtlas();
+  });
+
   function updateCollection(saved) {
     cards = saved;
     setGiftCompletion(gift, "圣诞盲盒", cards.length > 0);
@@ -5112,6 +5087,7 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
       ? (useEnglish ? `${remaining} ${remaining === 1 ? "draw" : "draws"} left` : `还可抽 ${remaining} 次`)
       : tr("三次已抽完");
     redrawButton.hidden = remaining === 0;
+    openButton.hidden = remaining === 0;
     gallery.replaceChildren();
     for (const card of cards) {
       const button = document.createElement("button");
@@ -5126,6 +5102,8 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
 
   function showSection(active, focus) {
     for (const section of sections) section.hidden = section !== active;
+    packageShortcut.hidden = active !== companion && active !== result;
+    backToCollection.hidden = !currentCard;
     panel.scrollTop = 0;
     if (focus) focus.focus({ preventScroll: true });
   }
@@ -5241,6 +5219,7 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
     result.classList.remove("is-revealing");
     companion.classList.remove("is-revealing");
     sealed.setAttribute("aria-busy", "true");
+    resetPackage();
     showSection(sealed, title);
     try {
       const {collection, awarded} = await getBlindBoxCollection({makeDraw: true});
@@ -5353,6 +5332,8 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
     inner.classList.remove("is-tearing");
     outerPrize.removeAttribute("src");
     count.textContent = tr("正在读取抽盒记录…");
+    renderPackageGuide();
+    resetPackage();
     setBusy(true);
     showSection(sealed);
     dialog.showModal();
@@ -5385,6 +5366,13 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
   }
   addEventListener("pageshow", refreshCompletion);
   document.addEventListener("visibilitychange", refreshCompletion);
+  viewPackage.addEventListener("click", () => {
+    if (busy) return;
+    stopMotion();
+    resetPackage();
+    showSection(sealed, packageStage);
+  });
+  backToCollection.addEventListener("click", () => selectCard(currentCard));
   openButton.addEventListener("click", draw);
   redrawButton.addEventListener("click", draw);
   flipButton.addEventListener("click", () => setCardSide(!turntable.classList.contains("is-flipped")));
