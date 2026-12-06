@@ -1293,6 +1293,193 @@ h1, h2, p { margin: 0; }
   border-color: #ecd097;
   background: #6e4d62;
 }
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.card-action {
+  min-height: 44px;
+  padding: 7px 13px;
+  border: 1px solid #ceb39991;
+  border-radius: 24px;
+  background: #504055;
+  color: #ffefe1;
+  font-size: .84rem;
+}
+.card-action:hover { background: #614b62; }
+.card-open {
+  border-color: #e8cdb4;
+  background: #fdf0e1;
+  color: #704757;
+  font-weight: 650;
+  box-shadow: inset 0 0 0 2px #fff7ed, 0 4px 10px #1b101c31;
+}
+.card-open:hover { background: #fff8ea; }
+.card-action-icon { margin-inline-end: .35em; color: #9d5973; }
+.card-holder {
+  --card-ink: #4a404e;
+  --card-edge: #a69bc8;
+  --card-accent: #66547c;
+  --card-wash: #eee7fb;
+  --card-pattern: #b6a2dc50;
+  width: min(100%, 270px);
+  margin: 0 auto 14px;
+  perspective: 950px;
+}
+.card-holder[data-paper="mint"] {
+  --card-edge: #97bdad; --card-accent: #386651;
+  --card-wash: #e6f3e9; --card-pattern: #92bdb24d;
+}
+.card-holder[data-paper="butter"] {
+  --card-edge: #d1ac75; --card-accent: #805834;
+  --card-wash: #fff0d5; --card-pattern: #c8a46355;
+}
+.card-holder[data-paper="rose"] {
+  --card-edge: #d4a4b7; --card-accent: #8a4867;
+  --card-wash: #fae8ed; --card-pattern: #c993aa59;
+}
+.card-holder[data-paper="blue"] {
+  --card-edge: #a3bcd9; --card-accent: #4b6588;
+  --card-wash: #e6effc; --card-pattern: #8baacc50;
+}
+.card-holder[data-paper="oat"] {
+  --card-edge: #c6ae99; --card-accent: #765649;
+  --card-wash: #f3ece0; --card-pattern: #ad998455;
+}
+.card-turntable {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform .46s cubic-bezier(.27, .7, .26, 1.03);
+}
+.card-turntable.is-flipped { transform: rotateY(180deg); }
+.card-face {
+  grid-area: 1 / 1;
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--card-edge);
+  border-radius: 16px 17px 15px 15px;
+  background: linear-gradient(157deg, #fffaf1, var(--card-wash));
+  color: var(--card-ink);
+  box-shadow: inset 0 0 0 3px #fffaf0, 0 11px 24px #0d0c223b;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.card-holder[data-rarity="secret"] .card-face {
+  border-color: #d4b1a6;
+  background: linear-gradient(155deg, #ffefd9, #efe7fa 49%, #e3d7f3);
+  box-shadow: inset 0 0 0 3px #fff4e8, 0 0 18px #f6cf9e2a, 0 11px 25px #0d0c223b;
+}
+.card-front {
+  grid-template-rows: auto auto auto 1fr;
+  transform: rotateY(0deg);
+}
+.card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 2px 8px;
+  color: var(--card-accent);
+  font-size: .77rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.card-rarity {
+  padding: 3px 8px;
+  border: 1px solid var(--card-edge);
+  border-radius: 999px;
+  background: #fffaf1ac;
+  font-size: .71rem;
+}
+.card-holder[data-rarity="secret"] .card-rarity {
+  border-color: #c9a272;
+  background: #fff0ce;
+  color: #745432;
+}
+.card-portrait {
+  display: grid;
+  place-items: center;
+  height: clamp(128px, 36dvh, 218px);
+  overflow: hidden;
+  border: 1px solid var(--card-edge);
+  border-radius: 13px 14px 12px 15px;
+  background: var(--card-wash);
+}
+.card-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: center 48%;
+}
+.card-face h3 {
+  margin: 0;
+  color: var(--card-ink);
+  font: 750 clamp(1.12rem, 4.35vw, 1.3rem)/1.3 var(--sans);
+}
+.card-front h3 { margin-top: 9px; }
+.card-caption { margin-top: 4px; color: var(--card-accent); font-size: .82rem; line-height: 1.35; }
+.card-back {
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 17px 19px;
+  transform: rotateY(180deg);
+}
+.card-back::after {
+  position: absolute;
+  z-index: -1;
+  inset: 7px;
+  border: 1px dashed var(--card-edge);
+  border-radius: 10px 11px 9px 12px;
+  background: radial-gradient(circle, var(--card-pattern) 1px, transparent 1.5px) 0 0 / 14px 14px;
+  content: "";
+}
+.card-stamp {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  aspect-ratio: 1;
+  border: 1px dashed var(--card-edge);
+  border-radius: 47% 52% 45% 51%;
+  background: #fff8eb;
+  color: var(--card-accent);
+  font-size: 1.4rem;
+  transform: rotate(-7deg);
+}
+.card-series { color: var(--card-accent); font-size: .75rem; font-weight: 680; letter-spacing: .07em; }
+.card-note {
+  width: 100%;
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: #fffbf3e8;
+  font-size: .88rem;
+  line-height: 1.55;
+  text-align: left;
+  text-wrap: pretty;
+}
+.card-detail {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: .77rem;
+  line-height: 1.4;
+}
+.card-detail dt { color: var(--card-accent); font-weight: 700; white-space: nowrap; }
+.card-detail dd { margin: 0; text-align: left; }
+@media (max-width: 350px) {
+  .card-action { padding-inline: 10px; }
+  .result-actions .pill { padding-inline: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-turntable { transition: none; }
+}
 </style>
 </head>
 <body>
@@ -1917,7 +2104,7 @@ h1, h2, p { margin: 0; }
       </div>
       <button type="button" class="pill" id="blindbox-open" disabled autofocus>拆开盲盒 <span aria-hidden="true">✦</span></button>
     </section>
-    <section id="blindbox-result" hidden aria-live="polite" aria-atomic="true">
+    <section id="blindbox-result" hidden>
       <figure class="blindbox-card" id="blindbox-figure">
         <img id="blindbox-art" width="304" height="322" alt="">
         <figcaption class="blindbox-caption">
@@ -1925,8 +2112,40 @@ h1, h2, p { margin: 0; }
           <h3 id="blindbox-name" tabindex="-1"></h3>
         </figcaption>
       </figure>
-      <div id="blindbox-collection" class="blindbox-collection" aria-label="抽到的款式" hidden></div>
-      <button type="button" class="pill" id="blindbox-redraw">再抽一次</button>
+      <div class="card-holder" id="blindbox-collectible" hidden>
+        <div class="card-turntable" id="blindbox-turntable">
+          <div id="blindbox-front" class="card-face card-front" aria-hidden="false">
+            <div class="card-heading">
+              <p>小八的圣诞</p>
+              <p class="card-rarity" id="blindbox-card-rarity"></p>
+            </div>
+            <div class="card-portrait">
+              <img id="blindbox-card-art" width="304" height="322" alt="">
+            </div>
+            <h3 id="blindbox-card-name" tabindex="-1"></h3>
+            <p class="card-caption" id="blindbox-card-caption"></p>
+          </div>
+          <div id="blindbox-back" class="card-face card-back" aria-hidden="true">
+            <span class="card-stamp" aria-hidden="true" id="blindbox-stamp"></span>
+            <p class="card-series">小八的圣诞手记</p>
+            <h3 id="blindbox-back-name"></h3>
+            <p class="card-note" id="blindbox-note"></p>
+            <dl class="card-detail">
+              <dt>随身小物</dt>
+              <dd id="blindbox-prop"></dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div id="blindbox-collection" class="blindbox-collection" role="group" aria-label="抽到的款式" hidden></div>
+      <div class="result-actions">
+        <button type="button" class="card-action card-open" id="blindbox-card-open" aria-controls="blindbox-collectible">
+          <span class="card-action-icon" aria-hidden="true">✧</span>查看随盒卡
+        </button>
+        <button type="button" class="card-action" id="blindbox-card-close" hidden>回到奖品</button>
+        <button type="button" class="card-action" id="blindbox-flip" aria-controls="blindbox-turntable" hidden>翻到背面</button>
+        <button type="button" class="pill" id="blindbox-redraw">再抽一次</button>
+      </div>
     </section>
   </div>
 </dialog>
@@ -3881,6 +4100,57 @@ collectLetter.addEventListener("click", () => {
 });
 
 const blindBoxItems = [{"id": "01", "name": "拍立得小八", "type": "secret", "src": "./blindbox/01-hidden-camera.gif"}, {"id": "02", "name": "麋鹿小铃铛", "type": "ordinary", "src": "./blindbox/02-reindeer-bell.gif"}, {"id": "03", "name": "圣诞帽招呼", "type": "ordinary", "src": "./blindbox/03-santa-greeting.gif"}, {"id": "04", "name": "拐杖糖抱抱", "type": "ordinary", "src": "./blindbox/04-candy-cane.gif"}, {"id": "05", "name": "拆开礼物啦", "type": "ordinary", "src": "./blindbox/05-present.gif"}, {"id": "06", "name": "冬夜翻书", "type": "ordinary", "src": "./blindbox/06-reader.gif"}, {"id": "07", "name": "吉他小八", "type": "secret", "src": "./blindbox/07-hidden-guitar.gif"}];
+const companionDetails = {
+  "01": {
+    "caption": "咔嚓，今天留一张！",
+    "note": "说好一起看镜头，小八却在快门响时闭了眼。等照片慢慢显影，它盯着看了好一会儿，还是把这张挑出来，贴在了床头。",
+    "prop": "装着一格笑脸的拍立得",
+    "stamp": "✧",
+    "paper": "lilac"
+  },
+  "02": {
+    "caption": "走一步，叮一下。",
+    "note": "小八戴上鹿角，踮脚绕到树后，本来想偷偷吓你一跳。才走两步，铃铛就替它报了到。它只好探出头，笑着说了声圣诞快乐。",
+    "prop": "藏不住声音的小铃铛",
+    "stamp": "❄",
+    "paper": "mint"
+  },
+  "03": {
+    "caption": "帽子歪啦，招呼照打。",
+    "note": "圣诞帽大了一点，挥手时总往眼睛上滑。小八扶了两回，索性把帽檐掀高一点，隔着雪又朝你挥了挥爪。",
+    "prop": "大半号的绒球帽",
+    "stamp": "✦",
+    "paper": "butter"
+  },
+  "04": {
+    "caption": "这根糖，给你留着。",
+    "note": "小八抱着一根快和自己一样高的拐杖糖。走了一路，它只悄悄闻了闻薄荷味。见到你，就把最好看的弯弯那头递过来。",
+    "prop": "闻起来凉凉的拐杖糖",
+    "stamp": "♡",
+    "paper": "rose"
+  },
+  "05": {
+    "caption": "等等，蝴蝶结也要留！",
+    "note": "小八小心地解开礼物结，怕把丝带扯皱。拆完礼物，它把丝带绕了两圈，系回了自己的爪腕上。今天又多收了一样礼物。",
+    "prop": "解开后又系上的丝带",
+    "stamp": "✦",
+    "paper": "blue"
+  },
+  "06": {
+    "caption": "再看一页就睡。真的。",
+    "note": "窗外下着雪，小八把书摊在膝盖上。看到第几页已经忘了，只记得把书签夹在最喜欢的那一句，明晚想再读一次。",
+    "prop": "夹在故事里的小书签",
+    "stamp": "☾",
+    "paper": "oat"
+  },
+  "07": {
+    "caption": "先试两个音，噔、噔。",
+    "note": "小八把吉他抱稳，低头拨了拨弦。第一遍弹错了一个音，第二遍它还是把那个音弹了出来。听着听着，倒觉得这样也挺好。",
+    "prop": "给冬夜伴奏的小吉他",
+    "stamp": "♪",
+    "paper": "lilac"
+  }
+};
 const blindBoxDrawLimit = 2;
 const blindBoxDatabaseName = "reindeer-christmas-blindbox";
 const blindBoxStoreName = "collected-items";
@@ -3983,10 +4253,20 @@ async function getBlindBoxCollection(makeDraw = false) {
   const collection = byId("blindbox-collection");
   const openButton = byId("blindbox-open");
   const redrawButton = byId("blindbox-redraw");
+  const companion = byId("blindbox-collectible");
+  const turntable = byId("blindbox-turntable");
+  const companionFront = byId("blindbox-front");
+  const companionBack = byId("blindbox-back");
+  const companionArt = byId("blindbox-card-art");
+  const companionName = byId("blindbox-card-name");
+  const cardOpenButton = byId("blindbox-card-open");
+  const cardCloseButton = byId("blindbox-card-close");
+  const flipButton = byId("blindbox-flip");
   const openingDuration = 1520;
   const prizePalettes = { "01": "rose", "02": "mint", "03": "honey", "04": "rose", "05": "ice", "06": "honey", "07": "ice" };
   sealed.style.setProperty("--blindbox-opening-duration", `${openingDuration}ms`);
   let cards = [];
+  let selectedCard;
   let busy = false;
   let dialogVersion = 0;
   let revealTimer;
@@ -4013,13 +4293,49 @@ async function getBlindBoxCollection(makeDraw = false) {
     count.textContent = remaining ? `还可抽 ${remaining} 次` : "两次已抽完";
   }
 
+  function setCardSide(showBack) {
+    turntable.classList.toggle("is-flipped", showBack);
+    companionFront.setAttribute("aria-hidden", String(showBack));
+    companionBack.setAttribute("aria-hidden", String(!showBack));
+    flipButton.textContent = showBack ? "翻回正面" : "翻到背面";
+  }
+
+  function showCompanion(visible) {
+    setCardSide(false);
+    companion.hidden = !visible;
+    cardCloseButton.hidden = !visible;
+    flipButton.hidden = !visible;
+    figure.hidden = visible;
+    cardOpenButton.hidden = visible;
+    if (visible) {
+      if (companionArt.getAttribute("src") !== selectedCard.src) companionArt.src = selectedCard.src;
+      companionArt.alt = `${selectedCard.name}的卡面插画`;
+    }
+  }
+
+  function setCompanion(item) {
+    const details = companionDetails[item.id];
+    companion.dataset.paper = details.paper;
+    companion.dataset.rarity = item.type;
+    companionName.textContent = item.name;
+    byId("blindbox-card-rarity").textContent = rarity.textContent;
+    byId("blindbox-card-caption").textContent = details.caption;
+    byId("blindbox-back-name").textContent = item.name;
+    byId("blindbox-note").textContent = details.note;
+    byId("blindbox-prop").textContent = details.prop;
+    byId("blindbox-stamp").textContent = details.stamp;
+  }
+
   function showCard(item) {
+    selectedCard = item;
+    showCompanion(false);
     dialog.dataset.palette = prizePalettes[item.id];
     figure.dataset.rarity = item.type;
     rarity.textContent = item.type === "secret" ? "隐藏款" : "普通款";
     name.textContent = item.name;
     art.alt = `${item.name}的圣诞动图`;
     if (art.getAttribute("src") !== item.src) art.src = item.src;
+    setCompanion(item);
     for (const button of collection.querySelectorAll("button")) {
       button.setAttribute("aria-pressed", String(button.dataset.cardId === item.id));
     }
@@ -4100,6 +4416,9 @@ async function getBlindBoxCollection(makeDraw = false) {
     const version = ++dialogVersion;
     clearTimeout(revealTimer);
     cards = [];
+    selectedCard = undefined;
+    showCompanion(false);
+    companionArt.removeAttribute("src");
     delete dialog.dataset.palette;
     sealed.classList.remove("is-opening");
     openingPrize.removeAttribute("src");
@@ -4130,6 +4449,17 @@ async function getBlindBoxCollection(makeDraw = false) {
   document.addEventListener("visibilitychange", refreshCompletion);
   openButton.addEventListener("click", draw);
   redrawButton.addEventListener("click", draw);
+  cardOpenButton.addEventListener("click", () => {
+    if (!selectedCard || busy) return;
+    result.classList.remove("is-revealing");
+    showCompanion(true);
+    companionName.focus({ preventScroll: true });
+  });
+  cardCloseButton.addEventListener("click", () => {
+    showCompanion(false);
+    cardOpenButton.focus({ preventScroll: true });
+  });
+  flipButton.addEventListener("click", () => setCardSide(!turntable.classList.contains("is-flipped")));
 })();
 </script>
 </body>
