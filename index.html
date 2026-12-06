@@ -3171,8 +3171,7 @@ function readState() {
       seen.add(wish.id);
       wishes.push({ id: wish.id, text, ...wishAppearanceFields(wish) });
     }
-    const letterComplete = parsed.letterComplete === true;
-    return { wishes, starsComplete: letterComplete || parsed.starsComplete === true, letterComplete };
+    return { wishes, starsComplete: parsed.starsComplete === true, letterComplete: parsed.letterComplete === true };
   } catch (error) {
     if (error.name !== "SyntaxError") storageFailed = true;
     return firstVisit();
@@ -3192,15 +3191,14 @@ function saveState() {
   }
 }
 
+function setGiftCompletion(button, label, completed) {
+  button.querySelector(".gift-label").textContent = label + " ✓".repeat(completed);
+  button.setAttribute("aria-label", completed ? `${label}，已完成 ${completed} 次` : label);
+}
+
 function updateGifts() {
-  const values = [
-    [wishButton, state.starsComplete, "愿", "点亮星星"],
-    [letterButton, state.letterComplete, "信", "麋鹿来信"]
-  ];
-  for (const [button, complete, stamp, label] of values) {
-    button.querySelector(".gift-stamp").textContent = complete ? "✓" : stamp;
-    button.querySelector(".gift-label").textContent = complete ? `${label} ✓` : label;
-  }
+  setGiftCompletion(wishButton, "点亮星星", Number(state.starsComplete));
+  setGiftCompletion(letterButton, "麋鹿来信", Number(state.letterComplete));
 }
 
 function visibleWishes() {
@@ -3877,7 +3875,6 @@ letterNoteInput.addEventListener("input", () => {
 });
 collectLetter.addEventListener("click", () => {
   state.letterComplete = true;
-  state.starsComplete = true;
   saveState();
   updateGifts();
   letterDialog.close();
@@ -3994,6 +3991,16 @@ async function getBlindBoxCollection(makeDraw = false) {
   let dialogVersion = 0;
   let revealTimer;
 
+  async function readCollection() {
+    const {collection: saved} = await getBlindBoxCollection();
+    setGiftCompletion(gift, "圣诞盲盒", saved.length);
+    return saved;
+  }
+
+  function refreshCompletion() {
+    if (document.visibilityState === "visible") readCollection().catch(() => {});
+  }
+
   function setBusy(value) {
     busy = value;
     openButton.disabled = value;
@@ -4060,6 +4067,7 @@ async function getBlindBoxCollection(makeDraw = false) {
     sealed.hidden = false;
     try {
       const {collection: updated, awarded} = await getBlindBoxCollection(true);
+      setGiftCompletion(gift, "圣诞盲盒", updated.length);
       if (!dialog.open || version !== dialogVersion) return;
       if (!awarded) {
         renderCards(updated);
@@ -4104,7 +4112,7 @@ async function getBlindBoxCollection(makeDraw = false) {
     dialog.showModal();
     title.focus();
     try {
-      const {collection: saved} = await getBlindBoxCollection();
+      const saved = await readCollection();
       if (!dialog.open || version !== dialogVersion) return;
       renderCards(saved);
       (saved.length ? name : openButton).focus();
@@ -4118,6 +4126,8 @@ async function getBlindBoxCollection(makeDraw = false) {
       clearTimeout(revealTimer);
     }
   });
+  addEventListener("pageshow", refreshCompletion);
+  document.addEventListener("visibilitychange", refreshCompletion);
   openButton.addEventListener("click", draw);
   redrawButton.addEventListener("click", draw);
 })();
