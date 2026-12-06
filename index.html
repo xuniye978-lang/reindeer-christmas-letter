@@ -1480,6 +1480,324 @@ h1, h2, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .card-turntable { transition: none; }
 }
+.card-holder .card-face {
+  background: linear-gradient(150deg, #fffaf0, #f9ede6 45%, var(--card-wash));
+  box-shadow: inset 0 0 0 3px #fff9ed, 0 0 0 1px #caa77d70, 0 11px 24px #0d0c223b;
+}
+.card-holder[data-rarity="secret"] .card-face {
+  background: linear-gradient(150deg, #fff1d8, #f8e9e9 46%, #e3d7f3);
+}
+.card-heading p:first-child::before {
+  margin-right: .4em;
+  color: #a87544;
+  content: "✦";
+}
+#blindbox-collectible.is-revealing .card-holder { animation: blindbox-card-arrive .27s ease-out both; }
+
+.inner-stage {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 270px, 53dvh);
+  aspect-ratio: 7 / 6;
+  margin: 0 auto 11px;
+  overflow: hidden;
+  border: 1px solid #f2dba9;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 18% 25%, #fff9e5 2px, transparent 3px),
+    radial-gradient(circle at 83% 20%, #fff9e5 2px, transparent 3px),
+    radial-gradient(circle at 90% 47%, #fff9e5 1px, transparent 2px),
+    radial-gradient(ellipse at 50% 129%, #fff3dc 50%, transparent 50.5%),
+    radial-gradient(ellipse at 50% 40%, #fff3df, #efdfed 57%, #c8b3de);
+  animation: inner-arrive .38s ease-out both;
+}
+.inner-shadow {
+  position: absolute;
+  inset: 80% 16% 6%;
+  background: radial-gradient(ellipse, #76536856, transparent 65%);
+}
+.inner-pouch { position: absolute; inset: 13% 22% 10%; z-index: 2; transform-origin: 50% 93%; }
+.inner-wrapper {
+  position: absolute;
+  inset: 15% 0 0;
+  overflow: hidden;
+  border: 1px solid #91697d;
+  border-top-color: #bb9299;
+  border-radius: 8px 8px 10px 10px / 19px 19px 13px 13px;
+  background:
+    radial-gradient(ellipse at 53% 42%, #fffae9 0%, #f4dedb 43%, transparent 66%),
+    linear-gradient(111deg, #a67597 1%, #d3acc8 9%, #f4deea 24%, #ebccdc 62%, #deb0c1 87%, #967094 100%);
+  box-shadow: inset 3px -2px 8px #8256795c, inset -2px 1px 8px #fff7e6b0, 0 5px 12px #774d6644;
+}
+.inner-wrapper::before {
+  position: absolute;
+  inset: 13% 12% 17%;
+  border: 1px dashed #ab7b838a;
+  border-radius: 27px 26px 25px 22px;
+  background:
+    radial-gradient(circle at 18% 21%, #b7838c8c 1px, transparent 2px),
+    radial-gradient(circle at 83% 26%, #ba8b7f8b 1px, transparent 2px),
+    radial-gradient(circle at 26% 73%, #ba8b7f9c 1px, transparent 2px),
+    radial-gradient(circle at 82% 76%, #b7838c8c 1px, transparent 2px);
+  content: "";
+}
+.inner-insignia {
+  position: absolute;
+  inset: 20% 24% auto;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid #bd9080;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 38%, #fff9e6, #f3dfba);
+  box-shadow: inset 0 0 0 4px #fff0d6, 0 3px 7px #9b6c7330;
+  color: #b3834d;
+  font-size: clamp(23px, 8vw, 34px);
+  text-shadow: 0 1px #fffcf0;
+}
+.pouch-flake { position: absolute; color: #986e89; font: 650 .93rem/1 var(--sans); }
+.pouch-flake-left { left: 15%; top: 53%; }
+.pouch-flake-right { right: 15%; top: 48%; }
+.inner-crimp {
+  position: absolute;
+  inset: auto 0 0;
+  height: 14%;
+  border-top: 1px solid #b486a294;
+  background: repeating-linear-gradient(90deg, #ffe7e923 0 2px, #8f5d7f30 2px 4px),
+    linear-gradient(#eacbea, #c283a5);
+}
+.inner-strip {
+  position: absolute;
+  z-index: 2;
+  inset: 0 -1px auto;
+  height: 22%;
+  transform-origin: 4% 81%;
+  border: 1px solid #a16d8a;
+  border-radius: 8px 9px 4px 4px;
+  background: repeating-linear-gradient(90deg, #fff0f03a 0 2px, #945d8130 2px 4px),
+    linear-gradient(171deg, #fff4ed, #e3b0c5 33%, #c994b1 80%, #edc9d7);
+  box-shadow: inset 0 2px 4px #fff8e3d0, 0 2px 4px #87546d43;
+}
+.inner-strip::after {
+  position: absolute;
+  inset: auto 6% 15%;
+  border-top: 1px dashed #fff1d3;
+  content: "";
+}
+.inner-mouth {
+  position: absolute;
+  z-index: 1;
+  inset: 13% 3% auto;
+  height: 10%;
+  border: 2px solid #f4d8d0;
+  border-radius: 45%;
+  background: #604358;
+  opacity: 0;
+}
+.inner-mouth::after {
+  position: absolute;
+  inset: 53% 1% -1px;
+  background: #ecd0ca;
+  clip-path: polygon(0 58%, 8% 24%, 17% 56%, 26% 18%, 36% 63%, 45% 33%, 55% 58%, 63% 14%, 72% 50%, 82% 23%, 92% 62%, 100% 38%, 100% 100%, 0 100%);
+  content: "";
+}
+.inner-seam {
+  position: absolute;
+  z-index: 6;
+  inset: 12% 13% auto;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  font: 750 .87rem/1 var(--sans);
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+.inner-seam span {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  transform: translateX(var(--rip-drag, 0px));
+  border: 1px solid #c39882;
+  border-radius: 50%;
+  background: #fff5e0;
+  color: #745365;
+  box-shadow: 0 3px 6px #6d435b36;
+}
+.is-dragging .inner-strip { transform: translateX(var(--rip-drag, 0px)) rotate(-2deg); }
+.inner-light {
+  position: absolute;
+  z-index: 3;
+  inset: 9% 8% auto;
+  height: 52%;
+  background: radial-gradient(ellipse, #fff8de 0%, #f9d48fcd 25%, #fedcbd72 43%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+.inner-prize {
+  position: absolute;
+  z-index: 4;
+  top: 29%;
+  left: 32%;
+  display: block;
+  width: 36%;
+  height: auto;
+  aspect-ratio: 304 / 322;
+  mask-image: radial-gradient(ellipse at 50% 49%, #000 57%, #000b 70%, transparent 84%);
+  opacity: 0;
+}
+.inner-hint { margin: 0 0 12px; color: #e2cbd4; font-size: .78rem; line-height: 1.4; }
+.is-tearing .inner-seam { visibility: hidden; }
+.is-tearing .inner-pouch { animation: pouch-bounce var(--tear-duration) ease both; }
+.is-tearing .inner-strip {
+  clip-path: polygon(0 0, 100% 0, 100% 84%, 91% 97%, 82% 83%, 72% 95%, 63% 79%, 55% 92%, 45% 83%, 36% 96%, 26% 82%, 17% 95%, 8% 84%, 0 98%);
+  animation: pouch-rip var(--tear-duration) ease-out both;
+}
+.is-tearing .inner-mouth { animation: pouch-open var(--tear-duration) ease both; }
+.is-tearing .inner-light { animation: pouch-light var(--tear-duration) ease-out both; }
+.is-tearing .inner-prize { animation: pouch-prize var(--tear-duration) ease-out both; }
+@keyframes inner-arrive { from { opacity: .65; transform: translateY(7px) scale(.97); } }
+@keyframes pouch-bounce {
+  15% { transform: rotate(-4deg) scale(.99, .98); }
+  35% { transform: rotate(3deg) scale(1.04, .94); }
+  57%, 100% { transform: translateY(1%) scale(.98, .96); }
+}
+@keyframes pouch-rip {
+  0% { transform: none; }
+  14% { transform: rotate(-13deg) translate(2%, 1%); }
+  39% { opacity: 1; transform: translate(27%, -135%) rotate(-18deg) scale(.82); }
+  72%, 100% { opacity: 0; transform: translate(85%, -180%) rotate(17deg) scale(.48); }
+}
+@keyframes pouch-open { 0%, 21% { opacity: 0; } 36%, 100% { opacity: 1; } }
+@keyframes pouch-light {
+  0%, 18%, 100% { opacity: 0; transform: scale(.65, .28); }
+  41% { opacity: 1; transform: scale(1, 1.04); }
+  73% { opacity: .46; transform: scale(1.2, .9); }
+}
+@keyframes pouch-prize {
+  0%, 29% { opacity: 0; z-index: 1; transform: translateY(37%) rotate(10deg) scale(.58); }
+  42% { opacity: 1; z-index: 1; }
+  54% { z-index: 4; }
+  69% { transform: translate(-12%, -59%) rotate(-8deg) scale(1.17); }
+  88%, 100% { opacity: 1; transform: translate(-4%, -45%) rotate(-3deg) scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inner-stage, #blindbox-collectible.is-revealing .card-holder { animation: none; }
+}
+
+.inner-pouch {
+  filter: drop-shadow(0 3px 5px #7853712b);
+}
+.inner-wrapper {
+  border: 1px solid #b17895b0;
+  border-radius: 6px 5px 9px 7px / 19px 16px 11px 13px;
+  background:
+    linear-gradient(88deg, #ffffffb8 0%, #f9dce588 2%, #9a608550 3%, transparent 7% 93%, #a972a24f 95%, #fff5f6ae 97%, #e9bfd5 100%),
+    linear-gradient(120deg, transparent 29%, #fff8f4a6 39%, #fff9f3eb 42%, #fff4f052 46%, transparent 54%),
+    radial-gradient(ellipse at 57% 28%, #fff1e3 5%, #fae2de 34%, transparent 67%),
+    linear-gradient(154deg, #e9bbd1 4%, #f0c9d8 43%, #f7d2e5 67%, #a572a2 100%);
+  box-shadow: inset 2px 0 2px #fff1eca3, inset -2px -2px 3px #fff7eda6, inset 0 -10px 18px #9154794f;
+}
+.inner-wrapper::before {
+  inset: 15% 13% 16%;
+  border-color: #a4748877;
+  border-radius: 22px 24px 29px 26px;
+}
+.inner-wrapper::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background:
+    linear-gradient(143deg, transparent 36%, #9e6f9265 42%, #fffafaee 44%, #fff6ed6b 46%, transparent 51%) 0 0 / 31% 24% no-repeat,
+    linear-gradient(112deg, transparent 31%, #fffafdce 35%, #fffaf928 38%, #8f5f8941 40%, transparent 44%) 8% 3% / 22% 24% no-repeat,
+    linear-gradient(35deg, transparent 44%, #86577670 50%, #fff6eee8 53%, transparent 58%) 100% 0 / 31% 23% no-repeat,
+    linear-gradient(56deg, transparent 34%, #fff2f5bd 38%, #fffafa40 40%, #94628b67 43%, transparent 46%) 93% 9% / 17% 29% no-repeat,
+    linear-gradient(131deg, transparent 34%, #86558153 42%, #fff5f5c4 46%, transparent 53%) 0 73% / 23% 29% no-repeat,
+    linear-gradient(73deg, transparent 35%, #fffaf6ca 42%, #864d7859 46%, transparent 53%) 11% 98% / 22% 24% no-repeat,
+    linear-gradient(122deg, transparent 37%, #8f568257 40%, #fff5f0e2 43%, #fff1f456 46%, transparent 54%) 100% 87% / 28% 27% no-repeat,
+    linear-gradient(99deg, transparent 39%, #fff0f6a0 43%, #81517e62 48%, transparent 56%) 85% 100% / 16% 26% no-repeat;
+  mask-image:
+    radial-gradient(ellipse 38% 36% at 0 6%, #000 28%, #0008 59%, transparent 85%),
+    radial-gradient(ellipse 32% 35% at 98% 7%, #000 30%, #0009 66%, transparent 88%),
+    radial-gradient(ellipse 35% 37% at 0 85%, #000 28%, #000a 59%, transparent 89%),
+    radial-gradient(ellipse 38% 33% at 100% 90%, #000 30%, #0009 63%, transparent 86%);
+}
+.inner-insignia {
+  border-color: #be9580b5;
+  background: radial-gradient(circle at 42% 34%, #fffaf2a1, #fae4c8b3);
+  box-shadow: inset 0 0 0 3px #ffedd69c, 0 1px #fff8ed95;
+}
+.inner-crimp {
+  height: 12%;
+  border-top-color: #b078997f;
+  background:
+    repeating-linear-gradient(90deg, #fff6ec68 0 1px, #a4628e4a 1px 2px, transparent 2px 3px),
+    linear-gradient(180deg, #ffedf5a6, #a968a174 14%, #ffeef6df 44%, #a97aa6 92%, #edcdda);
+  box-shadow: inset 0 -1px 2px #fff5f1ab;
+}
+.inner-strip {
+  border-color: #b88aa7;
+  border-radius: 6px 7px 3px 4px / 4px 5px 3px 5px;
+  background:
+    linear-gradient(94deg, #fffbf8c9, transparent 13% 76%, #fff8e9c2 94%, transparent),
+    repeating-linear-gradient(90deg, #fff6f181 0 1px, #a063904f 1px 2px, transparent 2px 3px),
+    linear-gradient(180deg, #ffeaf4 3%, #c29abb 16%, #fff9ec 35%, #f6d4e4 56%, #c986ac 83%, #f5d2e4 97%);
+  box-shadow: inset 0 1px 3px #fffdfad1, inset 0 -2px #9d648855, 0 3px 4px #88587235;
+}
+.inner-strip::after {
+  border-top-color: #fff5e0eb;
+  filter: drop-shadow(0 1px 0 #8c587154);
+}
+.inner-mouth {
+  border-color: #f8e7e2;
+  background: linear-gradient(176deg, #684258, #aa7796 72%, #dfbaca);
+}
+
+.motion-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+}
+.motion-frame > :is(img, video),
+.blindbox-card .motion-frame > :is(img, video) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 200%;
+  height: 100%;
+  max-width: none;
+  transition-property: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  object-fit: fill;
+  filter: brightness(1.06) contrast(.985) saturate(1.025);
+}
+.motion-frame[data-motion="right"] > :is(img, video) { left: -100%; }
+
+.inner-prize.motion-frame {
+  position: absolute;
+  top: 34%;
+  left: 31%;
+  width: 38%;
+  mask-image: radial-gradient(ellipse at 50% 48%, #000 55%, #000d 70%, transparent 91%);
+}
+.blindbox-card {
+  width: min(100%, 250px, 49dvh);
+  padding: 8px 8px 11px;
+}
+.motion-display {
+  width: min(100%, 218px, 35dvh);
+  margin: 0 auto;
+  border: 1px solid #d9bdb5;
+  border-radius: 9px;
+  background: #f7f2ed;
+}
+.blindbox-card[data-rarity="secret"] .motion-display { border-color: #bd9a79; }
 </style>
 </head>
 <body>
@@ -2104,15 +2422,8 @@ h1, h2, p { margin: 0; }
       </div>
       <button type="button" class="pill" id="blindbox-open" disabled autofocus>拆开盲盒 <span aria-hidden="true">✦</span></button>
     </section>
-    <section id="blindbox-result" hidden>
-      <figure class="blindbox-card" id="blindbox-figure">
-        <img id="blindbox-art" width="304" height="322" alt="">
-        <figcaption class="blindbox-caption">
-          <p id="blindbox-rarity" class="blindbox-rarity"></p>
-          <h3 id="blindbox-name" tabindex="-1"></h3>
-        </figcaption>
-      </figure>
-      <div class="card-holder" id="blindbox-collectible" hidden>
+    <section id="blindbox-collectible" hidden>
+      <div id="blindbox-card-paper" class="card-holder">
         <div class="card-turntable" id="blindbox-turntable">
           <div id="blindbox-front" class="card-face card-front" aria-hidden="false">
             <div class="card-heading">
@@ -2137,16 +2448,53 @@ h1, h2, p { margin: 0; }
           </div>
         </div>
       </div>
-      <div id="blindbox-collection" class="blindbox-collection" role="group" aria-label="抽到的款式" hidden></div>
       <div class="result-actions">
-        <button type="button" class="card-action card-open" id="blindbox-card-open" aria-controls="blindbox-collectible">
-          <span class="card-action-icon" aria-hidden="true">✧</span>查看随盒卡
-        </button>
-        <button type="button" class="card-action" id="blindbox-card-close" hidden>回到奖品</button>
-        <button type="button" class="card-action" id="blindbox-flip" aria-controls="blindbox-turntable" hidden>翻到背面</button>
+        <button type="button" class="card-action" id="blindbox-flip" aria-controls="blindbox-turntable">翻到背面</button>
+        <button type="button" class="pill" id="blindbox-next">拿出包装袋</button>
+      </div>
+    </section>
+    <section id="blindbox-inner" hidden>
+      <div class="inner-stage" aria-hidden="true">
+        <div class="inner-shadow"></div>
+        <div class="inner-pouch">
+          <div class="inner-mouth"></div>
+          <div class="inner-wrapper">
+            <span class="inner-insignia">✦</span>
+            <span class="pouch-flake pouch-flake-left">✧</span>
+            <span class="pouch-flake pouch-flake-right">✧</span>
+            <div class="inner-crimp"></div>
+          </div>
+          <div class="inner-strip"></div>
+        </div>
+        <div class="inner-light"></div>
+        <div id="blindbox-inner-prize" class="inner-prize motion-frame">
+          <img id="blindbox-uploaded-reveal" width="1152" height="768" alt="">
+        </div>
+        <div class="inner-seam" id="blindbox-seam"><span>→</span></div>
+      </div>
+      <p id="blindbox-tear-hint" class="inner-hint">沿封口向右划，也可以直接点按钮。</p>
+      <div class="result-actions">
+        <button type="button" class="card-action" id="blindbox-bag-card">随盒卡</button>
+        <button type="button" class="pill" id="blindbox-tear" aria-describedby="blindbox-tear-hint">撕开包装袋 <span aria-hidden="true">✦</span></button>
+      </div>
+    </section>
+    <section id="blindbox-result" hidden>
+      <figure class="blindbox-card" id="blindbox-figure">
+        <div class="motion-frame motion-display" id="blindbox-uploaded-frame">
+          <img id="blindbox-art" width="1152" height="768" alt="">
+          <video id="blindbox-hd-video" width="1152" height="768" muted playsinline loop preload="none" aria-hidden="true" hidden></video>
+        </div>
+        <figcaption class="blindbox-caption">
+          <p id="blindbox-rarity" class="blindbox-rarity"></p>
+          <h3 id="blindbox-name" tabindex="-1"></h3>
+        </figcaption>
+      </figure>
+      <div class="result-actions">
+        <button type="button" class="card-action" id="blindbox-card-open">查看随盒卡</button>
         <button type="button" class="pill" id="blindbox-redraw">再抽一次</button>
       </div>
     </section>
+    <div id="blindbox-collection" class="blindbox-collection" role="group" aria-label="抽到的款式" hidden></div>
   </div>
 </dialog>
 
@@ -4151,9 +4499,47 @@ const companionDetails = {
     "paper": "lilac"
   }
 };
+const blindBoxHdAssets = {
+  "01": {
+    "poster": "./blindbox/hd-cat/01-card.webp",
+    "still": "./blindbox/hd-cat/01-still.webp",
+    "motion": "./blindbox/hd-cat/01.mp4"
+  },
+  "02": {
+    "poster": "./blindbox/hd-cat/02-card.webp",
+    "still": "./blindbox/hd-cat/02-still.webp",
+    "motion": "./blindbox/hd-cat/02.mp4"
+  },
+  "03": {
+    "poster": "./blindbox/hd-cat/03-card.webp",
+    "still": "./blindbox/hd-cat/03-still.webp",
+    "motion": "./blindbox/hd-cat/03.mp4"
+  },
+  "04": {
+    "poster": "./blindbox/hd-cat/04-card.webp",
+    "still": "./blindbox/hd-cat/04-still.webp",
+    "motion": "./blindbox/hd-cat/04.mp4"
+  },
+  "05": {
+    "poster": "./blindbox/hd-cat/05-card.webp",
+    "still": "./blindbox/hd-cat/05-still.webp",
+    "motion": "./blindbox/hd-cat/05.mp4"
+  },
+  "06": {
+    "poster": "./blindbox/hd-cat/06-card.webp",
+    "still": "./blindbox/hd-cat/06-still.webp",
+    "motion": "./blindbox/hd-cat/06.mp4"
+  },
+  "07": {
+    "poster": "./blindbox/hd-cat/07-card.webp",
+    "still": "./blindbox/hd-cat/07-still.webp",
+    "motion": "./blindbox/hd-cat/07.mp4"
+  }
+};
 const blindBoxDrawLimit = 3;
 const blindBoxDatabaseName = "reindeer-christmas-blindbox";
 const blindBoxStoreName = "collected-items";
+const blindBoxCollectionKey = "draws:hd-20261206";
 let blindBoxDatabase;
 
 function openBlindBoxDatabase() {
@@ -4196,12 +4582,15 @@ function openBlindBoxDatabase() {
   return pending;
 }
 
-async function getBlindBoxCollection(makeDraw = false) {
+async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
+  if (makeDraw && tearId !== undefined) throw new Error("Choose either drawing or tearing the blind box");
+
   const database = await openBlindBoxDatabase();
+  const mode = makeDraw || tearId !== undefined ? "readwrite" : "readonly";
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(blindBoxStoreName, makeDraw ? "readwrite" : "readonly");
+    const transaction = database.transaction(blindBoxStoreName, mode);
     const store = transaction.objectStore(blindBoxStoreName);
-    const request = store.get("draws");
+    const request = store.get(blindBoxCollectionKey);
     let outcome;
     let validationError;
 
@@ -4210,26 +4599,49 @@ async function getBlindBoxCollection(makeDraw = false) {
 
     request.onsuccess = () => {
       try {
-        const ids = request.result === undefined ? [] : request.result;
-        if (!Array.isArray(ids) || ids.length > blindBoxDrawLimit || new Set(ids).size !== ids.length) {
+        const records = request.result === undefined ? [] : request.result;
+        if (!Array.isArray(records) || records.length > blindBoxDrawLimit) {
           throw new Error("Invalid blind box collection");
         }
-        const collection = ids.map(id => blindBoxItems.find(item => item.id === id));
-        if (collection.some(item => !item)) throw new Error("Unknown item in the blind box collection");
+        const seen = new Set();
+        const collection = records.map(record => {
+          if (!record || typeof record.id !== "string" || seen.has(record.id) ||
+              ![null, "left", "right"].includes(record.motion)) {
+            throw new Error("Invalid item in the blind box collection");
+          }
+          const item = blindBoxItems.find(item => item.id === record.id);
+          if (!item) throw new Error("Unknown item in the blind box collection");
+          seen.add(record.id);
+          return {...item, motion: record.motion};
+        });
 
         let awarded = null;
+        let torn = null;
+        let changed = false;
         if (makeDraw && collection.length < blindBoxDrawLimit) {
-          const available = blindBoxItems.filter(item => !ids.includes(item.id));
+          const available = blindBoxItems.filter(item => !seen.has(item.id));
           const ordinary = available.filter(item => item.type === "ordinary");
           const secret = available.filter(item => item.type === "secret");
           const pool = !secret.length ? ordinary
             : !ordinary.length || Math.random() < 0.10 ? secret : ordinary;
-          awarded = pool[Math.floor(Math.random() * pool.length)];
-          if (!awarded) throw new Error("No item available in the blind box");
-          store.put([...ids, awarded.id], "draws");
+          const item = pool[Math.floor(Math.random() * pool.length)];
+          if (!item) throw new Error("No item available in the blind box");
+          awarded = {...item, motion: null};
           collection.push(awarded);
+          changed = true;
         }
-        outcome = { collection, awarded };
+        if (tearId !== undefined) {
+          torn = collection.find(item => item.id === tearId);
+          if (!torn) throw new Error("The blind box item has not been drawn");
+          if (torn.motion === null) {
+            torn.motion = Math.random() < 0.5 ? "left" : "right";
+            changed = true;
+          }
+        }
+        if (changed) {
+          store.put(collection.map(({id, motion}) => ({id, motion})), blindBoxCollectionKey);
+        }
+        outcome = {collection, awarded, torn};
       } catch (error) {
         validationError = error;
         transaction.abort();
@@ -4241,225 +4653,358 @@ async function getBlindBoxCollection(makeDraw = false) {
 (() => {
   const gift = byId("blindbox-gift");
   const dialog = byId("blindbox-dialog");
+  const panel = dialog.querySelector(".dialog-scroll");
   const title = byId("blindbox-title");
   const count = byId("blindbox-count");
   const sealed = byId("blindbox-sealed");
-  const openingPrize = byId("blindbox-opening-prize");
+  const outerPrize = byId("blindbox-opening-prize");
+  const openButton = byId("blindbox-open");
+  const companion = byId("blindbox-collectible");
+  const paper = byId("blindbox-card-paper");
+  const turntable = byId("blindbox-turntable");
+  const cardArt = byId("blindbox-card-art");
+  const cardName = byId("blindbox-card-name");
+  const flipButton = byId("blindbox-flip");
+  const nextButton = byId("blindbox-next");
+  const inner = byId("blindbox-inner");
+  const seam = byId("blindbox-seam");
+  const innerPrize = byId("blindbox-inner-prize");
+  const innerImage = byId("blindbox-uploaded-reveal");
+  const tearButton = byId("blindbox-tear");
+  const bagCardButton = byId("blindbox-bag-card");
   const result = byId("blindbox-result");
   const figure = byId("blindbox-figure");
   const art = byId("blindbox-art");
   const name = byId("blindbox-name");
-  const rarity = byId("blindbox-rarity");
-  const collection = byId("blindbox-collection");
-  const openButton = byId("blindbox-open");
+  const uploadedFrame = byId("blindbox-uploaded-frame");
+  const video = byId("blindbox-hd-video");
   const redrawButton = byId("blindbox-redraw");
-  const companion = byId("blindbox-collectible");
-  const turntable = byId("blindbox-turntable");
-  const companionFront = byId("blindbox-front");
-  const companionBack = byId("blindbox-back");
-  const companionArt = byId("blindbox-card-art");
-  const companionName = byId("blindbox-card-name");
-  const cardOpenButton = byId("blindbox-card-open");
-  const cardCloseButton = byId("blindbox-card-close");
-  const flipButton = byId("blindbox-flip");
+  const resultCardButton = byId("blindbox-card-open");
+  const gallery = byId("blindbox-collection");
   const openingDuration = 1520;
+  const tearDuration = 1190;
   const prizePalettes = { "01": "rose", "02": "mint", "03": "honey", "04": "rose", "05": "ice", "06": "honey", "07": "ice" };
+  const sections = [sealed, companion, inner, result];
+  const actions = [openButton, flipButton, nextButton, tearButton, bagCardButton, redrawButton, resultCardButton];
   sealed.style.setProperty("--blindbox-opening-duration", `${openingDuration}ms`);
+  inner.style.setProperty("--tear-duration", `${tearDuration}ms`);
+
   let cards = [];
-  let selectedCard;
+  let currentCard;
   let busy = false;
   let dialogVersion = 0;
-  let revealTimer;
+  let stageTimer;
+  let videoRequest = 0;
+  let swipe;
 
-  async function readCollection() {
-    const {collection: saved} = await getBlindBoxCollection();
-    setGiftCompletion(gift, "圣诞盲盒", saved.length > 0);
-    return saved;
+  function isCurrent(version) {
+    return dialog.open && version === dialogVersion;
   }
 
-  function refreshCompletion() {
-    if (document.visibilityState === "visible") readCollection().catch(() => {});
+  function updateGalleryState() {
+    gallery.hidden = busy || cards.length < 2;
+    for (const button of gallery.children) {
+      button.setAttribute("aria-pressed", String(button.dataset.cardId === currentCard?.id));
+    }
   }
 
   function setBusy(value) {
     busy = value;
-    openButton.disabled = value;
-    redrawButton.disabled = value;
-    sealed.setAttribute("aria-busy", String(value));
+    for (const button of actions) button.disabled = value;
+    updateGalleryState();
   }
 
-  function updateCount() {
+  function updateCollection(saved) {
+    cards = saved;
+    setGiftCompletion(gift, "圣诞盲盒", cards.length > 0);
     const remaining = blindBoxDrawLimit - cards.length;
     count.textContent = remaining ? `还可抽 ${remaining} 次` : "三次已抽完";
+    redrawButton.hidden = remaining === 0;
+    gallery.replaceChildren();
+    for (const card of cards) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = card.name;
+      button.dataset.cardId = card.id;
+      button.addEventListener("click", () => selectCard(card));
+      gallery.append(button);
+    }
+    updateGalleryState();
+  }
+
+  function showSection(active, focus) {
+    for (const section of sections) section.hidden = section !== active;
+    panel.scrollTop = 0;
+    if (focus) focus.focus({ preventScroll: true });
   }
 
   function setCardSide(showBack) {
     turntable.classList.toggle("is-flipped", showBack);
-    companionFront.setAttribute("aria-hidden", String(showBack));
-    companionBack.setAttribute("aria-hidden", String(!showBack));
+    byId("blindbox-front").setAttribute("aria-hidden", String(showBack));
+    byId("blindbox-back").setAttribute("aria-hidden", String(!showBack));
     flipButton.textContent = showBack ? "翻回正面" : "翻到背面";
   }
 
-  function showCompanion(visible) {
-    setCardSide(false);
-    companion.hidden = !visible;
-    cardCloseButton.hidden = !visible;
-    flipButton.hidden = !visible;
-    figure.hidden = visible;
-    cardOpenButton.hidden = visible;
-    if (visible) {
-      if (companionArt.getAttribute("src") !== selectedCard.src) companionArt.src = selectedCard.src;
-      companionArt.alt = `${selectedCard.name}的卡面插画`;
-    }
-  }
-
-  function setCompanion(item) {
-    const details = companionDetails[item.id];
-    companion.dataset.paper = details.paper;
-    companion.dataset.rarity = item.type;
-    companionName.textContent = item.name;
-    byId("blindbox-card-rarity").textContent = rarity.textContent;
+  function prepareCard(card) {
+    currentCard = card;
+    const details = companionDetails[card.id];
+    const rarity = card.type === "secret" ? "隐藏款" : "普通款";
+    dialog.dataset.palette = prizePalettes[card.id];
+    paper.dataset.paper = details.paper;
+    paper.dataset.rarity = card.type;
+    const illustration = reducedMotion ? blindBoxHdAssets[card.id].poster : card.src;
+    if (cardArt.getAttribute("src") !== illustration) cardArt.src = illustration;
+    cardArt.alt = `${card.name}的卡面插画`;
+    cardName.textContent = card.name;
+    byId("blindbox-card-rarity").textContent = rarity;
     byId("blindbox-card-caption").textContent = details.caption;
-    byId("blindbox-back-name").textContent = item.name;
+    byId("blindbox-back-name").textContent = card.name;
     byId("blindbox-note").textContent = details.note;
     byId("blindbox-prop").textContent = details.prop;
     byId("blindbox-stamp").textContent = details.stamp;
+    figure.dataset.rarity = card.type;
+    byId("blindbox-rarity").textContent = rarity;
+    name.textContent = card.name;
+    art.alt = `${card.name}的写实手办`;
+    updateGalleryState();
   }
 
-  function showCard(item) {
-    selectedCard = item;
-    showCompanion(false);
-    dialog.dataset.palette = prizePalettes[item.id];
-    figure.dataset.rarity = item.type;
-    rarity.textContent = item.type === "secret" ? "隐藏款" : "普通款";
-    name.textContent = item.name;
-    art.alt = `${item.name}的圣诞动图`;
-    if (art.getAttribute("src") !== item.src) art.src = item.src;
-    setCompanion(item);
-    for (const button of collection.querySelectorAll("button")) {
-      button.setAttribute("aria-pressed", String(button.dataset.cardId === item.id));
+  function setShowingVideo(show) {
+    video.hidden = !show;
+    innerImage.hidden = show;
+    art.hidden = show;
+  }
+
+  function playMotion() {
+    const request = ++videoRequest;
+    video.play().then(() => {
+      if (request === videoRequest && !video.paused) setShowingVideo(true);
+    }).catch(() => {
+      if (request === videoRequest) setShowingVideo(false);
+    });
+  }
+
+  function stopMotion() {
+    ++videoRequest;
+    video.pause();
+    if (video.hasAttribute("src")) {
+      video.removeAttribute("src");
+      video.load();
+    }
+    art.removeAttribute("src");
+    innerImage.removeAttribute("src");
+    setShowingVideo(false);
+    for (const frame of [innerPrize, uploadedFrame, figure]) delete frame.dataset.motion;
+  }
+
+  video.addEventListener("error", () => setShowingVideo(false));
+
+  function prepareReward(card, animating) {
+    const {still, motion} = blindBoxHdAssets[card.id];
+    for (const frame of [innerPrize, uploadedFrame, figure]) frame.dataset.motion = card.motion;
+    const frame = animating ? innerPrize : uploadedFrame;
+    frame.append(video);
+    art.src = still;
+    if (animating) innerImage.src = still;
+    if (!reducedMotion && video.canPlayType('video/mp4; codecs="avc1.640020"')) {
+      video.muted = true;
+      video.src = motion;
+      playMotion();
     }
   }
 
-  function renderCards(items, selected = items[items.length - 1]) {
-    cards = items;
-    sealed.classList.remove("is-opening");
-    openingPrize.removeAttribute("src");
-    setBusy(false);
-    updateCount();
-    sealed.hidden = cards.length !== 0;
-    result.hidden = cards.length === 0;
-    redrawButton.hidden = cards.length >= blindBoxDrawLimit;
-    collection.hidden = cards.length < 2;
-    collection.replaceChildren();
-    if (cards.length >= 2) {
-      for (const card of cards) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = card.name;
-        button.dataset.cardId = card.id;
-        button.addEventListener("click", () => showCard(card));
-        collection.append(button);
-      }
-    }
-    if (selected) showCard(selected);
+  function showPrize() {
+    showSection(result, name);
+    if (video.paused && video.hasAttribute("src") && !video.error) playMotion();
   }
 
-  function showStorageError() {
-    renderCards(cards);
-    setBusy(true);
-    sealed.setAttribute("aria-busy", "false");
-    count.textContent = "暂时无法保存抽盒记录，请关闭弹窗后再试。";
+  function showCompanion() {
+    if (currentCard.motion) video.pause();
+    setCardSide(false);
+    nextButton.textContent = currentCard.motion ? "回到奖品" : "拿出包装袋";
+    showSection(companion, cardName);
+  }
+
+  function selectCard(card) {
+    if (busy) return;
+    stopMotion();
+    result.classList.remove("is-revealing");
+    companion.classList.remove("is-revealing");
+    prepareCard(card);
+    if (card.motion) {
+      prepareReward(card, false);
+      showPrize();
+    } else {
+      showCompanion();
+    }
   }
 
   async function draw() {
     if (busy || cards.length >= blindBoxDrawLimit) return;
     const version = dialogVersion;
     setBusy(true);
-    title.focus();
+    stopMotion();
     delete dialog.dataset.palette;
     result.classList.remove("is-revealing");
-    result.hidden = true;
-    sealed.hidden = false;
+    companion.classList.remove("is-revealing");
+    sealed.setAttribute("aria-busy", "true");
+    showSection(sealed, title);
     try {
-      const {collection: updated, awarded} = await getBlindBoxCollection(true);
-      setGiftCompletion(gift, "圣诞盲盒", updated.length > 0);
-      if (!dialog.open || version !== dialogVersion) return;
+      const {collection, awarded} = await getBlindBoxCollection({makeDraw: true});
+      setGiftCompletion(gift, "圣诞盲盒", collection.length > 0);
+      if (!isCurrent(version)) return;
+      updateCollection(collection);
       if (!awarded) {
-        renderCards(updated);
-        name.focus();
+        sealed.setAttribute("aria-busy", "false");
+        setBusy(false);
+        selectCard(collection[collection.length - 1]);
         return;
       }
-      dialog.dataset.palette = prizePalettes[awarded.id];
-      art.src = awarded.src;
+      prepareCard(awarded);
       const reveal = () => {
-        if (!dialog.open || version !== dialogVersion) return;
-        result.classList.add("is-revealing");
-        renderCards(updated, awarded);
-        name.focus();
+        if (!isCurrent(version)) return;
+        sealed.classList.remove("is-opening");
+        sealed.setAttribute("aria-busy", "false");
+        outerPrize.removeAttribute("src");
+        companion.classList.add("is-revealing");
+        showCompanion();
+        setBusy(false);
       };
       if (reducedMotion) reveal();
       else {
-        openingPrize.src = awarded.src;
+        outerPrize.src = blindBoxHdAssets[awarded.id].poster;
         sealed.classList.add("is-opening");
-        revealTimer = setTimeout(reveal, openingDuration);
+        stageTimer = setTimeout(reveal, openingDuration);
       }
     } catch {
-      if (dialog.open && version === dialogVersion) showStorageError();
+      if (!isCurrent(version)) return;
+      sealed.setAttribute("aria-busy", "false");
+      setBusy(false);
+      if (currentCard) selectCard(currentCard);
+      count.textContent = "抽盒记录暂时未保存，请再试一次。";
     }
   }
+
+  async function tearBag() {
+    if (busy || inner.hidden || !currentCard || currentCard.motion) return;
+    const version = dialogVersion;
+    setBusy(true);
+    inner.setAttribute("aria-busy", "true");
+    title.focus({ preventScroll: true });
+    try {
+      const {collection, torn} = await getBlindBoxCollection({tearId: currentCard.id});
+      if (!isCurrent(version)) return;
+      currentCard = torn;
+      updateCollection(collection);
+      prepareReward(torn, !reducedMotion);
+      const reveal = () => {
+        if (!isCurrent(version)) return;
+        uploadedFrame.append(video);
+        inner.classList.remove("is-tearing");
+        inner.setAttribute("aria-busy", "false");
+        innerImage.removeAttribute("src");
+        result.classList.add("is-revealing");
+        showPrize();
+        setBusy(false);
+      };
+      if (reducedMotion) reveal();
+      else {
+        inner.classList.add("is-tearing");
+        stageTimer = setTimeout(reveal, tearDuration);
+      }
+    } catch {
+      if (!isCurrent(version)) return;
+      inner.setAttribute("aria-busy", "false");
+      setBusy(false);
+      count.textContent = "暂时没能保存这次拆袋，请再试一次。";
+    }
+  }
+
+  function endSwipe() {
+    swipe = undefined;
+    inner.classList.remove("is-dragging");
+    inner.style.removeProperty("--rip-drag");
+  }
+
+  seam.addEventListener("pointerdown", event => {
+    if (busy || !event.isPrimary || event.button !== 0) return;
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    seam.setPointerCapture(event.pointerId);
+    inner.classList.add("is-dragging");
+  });
+  seam.addEventListener("pointermove", event => {
+    if (event.pointerId !== swipe?.id) return;
+    const distance = Math.max(0, event.clientX - swipe.x);
+    inner.style.setProperty("--rip-drag", `${Math.min(34, distance * .3)}px`);
+  });
+  seam.addEventListener("pointerup", event => {
+    if (event.pointerId !== swipe?.id) return;
+    const across = event.clientX - swipe.x;
+    const down = Math.abs(event.clientY - swipe.y);
+    endSwipe();
+    if (across >= 38 && across > 1.45 * down) tearBag();
+  });
+  seam.addEventListener("pointercancel", endSwipe);
+  seam.addEventListener("lostpointercapture", endSwipe);
 
   bindDialog(dialog, gift);
   gift.addEventListener("click", async () => {
     if (dialog.open) return;
     hideWishTag();
     const version = ++dialogVersion;
-    clearTimeout(revealTimer);
+    clearTimeout(stageTimer);
     cards = [];
-    selectedCard = undefined;
-    showCompanion(false);
-    companionArt.removeAttribute("src");
+    currentCard = undefined;
     delete dialog.dataset.palette;
     sealed.classList.remove("is-opening");
-    openingPrize.removeAttribute("src");
-    result.classList.remove("is-revealing");
-    art.removeAttribute("src");
-    result.hidden = true;
-    sealed.hidden = false;
+    inner.classList.remove("is-tearing");
+    outerPrize.removeAttribute("src");
     count.textContent = "正在读取抽盒记录…";
     setBusy(true);
+    showSection(sealed);
     dialog.showModal();
+    panel.scrollTop = 0;
     title.focus();
     try {
-      const saved = await readCollection();
-      if (!dialog.open || version !== dialogVersion) return;
-      renderCards(saved);
-      (saved.length ? name : openButton).focus();
+      const {collection} = await getBlindBoxCollection();
+      if (!isCurrent(version)) return;
+      updateCollection(collection);
+      setBusy(false);
+      if (collection.length) selectCard(collection[collection.length - 1]);
+      else openButton.focus();
     } catch {
-      if (dialog.open && version === dialogVersion) showStorageError();
+      if (isCurrent(version)) count.textContent = "暂时无法读取抽盒记录，请关闭弹窗后再试。";
     }
   });
+
   dialog.addEventListener("close", () => {
-    if (!dialog.open) {
-      dialogVersion += 1;
-      clearTimeout(revealTimer);
-    }
+    if (dialog.open) return;
+    ++dialogVersion;
+    clearTimeout(stageTimer);
+    endSwipe();
+    stopMotion();
+    sealed.setAttribute("aria-busy", "false");
+    inner.setAttribute("aria-busy", "false");
   });
+  function refreshCompletion() {
+    if (document.visibilityState !== "visible") return;
+    getBlindBoxCollection().then(({collection}) => setGiftCompletion(gift, "圣诞盲盒", collection.length > 0)).catch(() => {});
+  }
   addEventListener("pageshow", refreshCompletion);
   document.addEventListener("visibilitychange", refreshCompletion);
   openButton.addEventListener("click", draw);
   redrawButton.addEventListener("click", draw);
-  cardOpenButton.addEventListener("click", () => {
-    if (!selectedCard || busy) return;
-    result.classList.remove("is-revealing");
-    showCompanion(true);
-    companionName.focus({ preventScroll: true });
-  });
-  cardCloseButton.addEventListener("click", () => {
-    showCompanion(false);
-    cardOpenButton.focus({ preventScroll: true });
-  });
   flipButton.addEventListener("click", () => setCardSide(!turntable.classList.contains("is-flipped")));
+  nextButton.addEventListener("click", () => {
+    if (currentCard.motion) showPrize();
+    else {
+      companion.classList.remove("is-revealing");
+      showSection(inner, tearButton);
+    }
+  });
+  tearButton.addEventListener("click", tearBag);
+  bagCardButton.addEventListener("click", showCompanion);
+  resultCardButton.addEventListener("click", showCompanion);
 })();
 </script>
 </body>
