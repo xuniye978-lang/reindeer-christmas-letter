@@ -1798,6 +1798,41 @@ h1, h2, p { margin: 0; }
   background: #f7f2ed;
 }
 .blindbox-card[data-rarity="secret"] .motion-display { border-color: #bd9a79; }
+.language-paper .nickname-seal { margin-bottom: 12px; }
+.language-heading span { display: block; }
+.language-heading [lang="en"] {
+  margin-top: 4px;
+  color: #795d54;
+  font: 1rem/1.35 var(--serif);
+  letter-spacing: .025em;
+}
+.language-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 22px;
+}
+.language-options .pill {
+  min-width: 0;
+  min-height: 46px;
+  padding-inline: 10px;
+  font-size: .94rem;
+  letter-spacing: .035em;
+}
+html[lang="en"] .gift-label { letter-spacing: .025em; }
+html[lang="en"] .status-label { white-space: normal; }
+html[lang="en"] .wish-ornament-tile { text-align: center; }
+@media (max-width: 480px) {
+  html[lang="en"] #gift-dock .gifts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(calc(100vw - 24px), 380px);
+    gap: 8px;
+  }
+  html[lang="en"] .gift-label { white-space: normal; font-size: .8rem; }
+  html[lang="en"] .night-hint { white-space: normal; max-width: calc(100vw - 30px); }
+  html[lang="en"] .status-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 </style>
 </head>
 <body>
@@ -2167,6 +2202,20 @@ h1, h2, p { margin: 0; }
   </div>
   <footer class="opening-footer eyebrow">Special Delivery · Christmas Eve 2026</footer>
 </main>
+
+<dialog id="language-dialog" class="dialog nickname-dialog" aria-labelledby="language-heading">
+  <div class="nickname-paper letter-paper language-paper dialog-scroll">
+    <svg class="nickname-seal" viewBox="0 0 100 100" aria-hidden="true"><use href="#reindeer-seal"/></svg>
+    <h2 id="language-heading" class="language-heading" tabindex="-1" autofocus>
+      <span lang="zh-CN">选择语言</span>
+      <span lang="en">Choose your language</span>
+    </h2>
+    <div class="language-options">
+      <button type="button" class="pill" id="language-zh" lang="zh-CN">简体中文</button>
+      <button type="button" class="pill" id="language-en" lang="en">English</button>
+    </div>
+  </div>
+</dialog>
 
 <dialog id="nickname-dialog" class="dialog nickname-dialog" aria-labelledby="nickname-heading">
   <div class="nickname-paper letter-paper dialog-scroll">
@@ -3642,6 +3691,280 @@ function createTree(canvas, {onReady, onWishClick, reducedMotion = false} = {}) 
   return {start, stop, setWishes, hang, burst, activateStar, activateWish};
 }
 const byId = (id) => document.getElementById(id);
+const christmasEnglish = {
+  "fallbackLetter": [
+    "I hope this finds you well. This is the first letter the reindeer brought you this winter.",
+    "You’ve done a lot this year. The late nights, the things you carried on your own, and the moments you kept to yourself all mattered.",
+    "So I planted a glowing tree for you at the North Pole and left three little gifts beneath it. There’s a place to light a star, this letter, and a Christmas blind box. When you’re ready, write down a wish. It’ll hang on the tree and keep shining.",
+    "May your winter sparkle, and may the new year send a little good luck right to your doorstep.",
+    "Merry Christmas."
+  ],
+  "cards": {
+    "01": {
+      "name": "Snapshot Hachi",
+      "caption": "Click! One to keep.",
+      "note": "Hachi promised to look at the camera, then blinked just as the shutter clicked. Once the picture had finished developing, Hachi looked at it for a long while and decided it belonged right next to the bed.",
+      "prop": "An instant photo with one big smile",
+      "stamp": "✧",
+      "paper": "lilac"
+    },
+    "02": {
+      "name": "Jingle Bell Reindeer",
+      "caption": "One little step, one little jingle.",
+      "note": "Hachi put on the antlers and tiptoed around the tree to surprise you. Two steps in, the bell gave it all away. So Hachi peeked out with a smile and wished you a merry Christmas.",
+      "prop": "A little bell that gives the game away",
+      "stamp": "❄",
+      "paper": "mint"
+    },
+    "03": {
+      "name": "Santa Hat Hello",
+      "caption": "Crooked hat, cheerful wave.",
+      "note": "The Santa hat was a little too big and kept sliding over Hachi’s eyes with every wave. After straightening it twice, Hachi pushed the brim up higher and waved at you through the snow.",
+      "prop": "A pom-pom hat half a size too big",
+      "stamp": "✦",
+      "paper": "butter"
+    },
+    "04": {
+      "name": "Candy Cane Hug",
+      "caption": "I saved this one for you.",
+      "note": "Hachi carried a candy cane almost too tall to hug, sneaking little sniffs of peppermint all the way. When you showed up, Hachi held out the prettiest part, the little hook at the top.",
+      "prop": "A candy cane with a cool peppermint scent",
+      "stamp": "♡",
+      "paper": "rose"
+    },
+    "05": {
+      "name": "Gift Unwrapped!",
+      "caption": "Wait, I’m keeping the bow!",
+      "note": "Hachi undid the bow as gently as possible to keep the ribbon smooth. After opening the present, Hachi wrapped the ribbon twice around one paw and tied it again. Two presents in one!",
+      "prop": "A ribbon with a new home",
+      "stamp": "✦",
+      "paper": "blue"
+    },
+    "06": {
+      "name": "A Winter Night Read",
+      "caption": "Just one more page. Promise.",
+      "note": "Snow fell outside while Hachi read with the book open on both knees. Hachi lost track of the pages, but slipped a bookmark beside a favorite line to read again tomorrow night.",
+      "prop": "A little bookmark tucked inside the story",
+      "stamp": "☾",
+      "paper": "oat"
+    },
+    "07": {
+      "name": "Guitar Hachi",
+      "caption": "Let’s try two notes. Plink, plonk.",
+      "note": "Hachi hugged the guitar close and plucked the strings. One note came out wrong the first time. Hachi played it again on purpose and decided it sounded pretty nice that way.",
+      "prop": "A little guitar to play through the winter night",
+      "stamp": "♪",
+      "paper": "lilac"
+    }
+  },
+  "ui": {
+    "麋鹿来信 · 一份圣诞礼物": "Reindeer Mail · A Christmas Gift",
+    "麋鹿捎来了一封给你的圣诞来信。拆开火漆，在星光下许一个愿望。": "A reindeer brought you a Christmas letter. Break the wax seal and make a wish under the stars.",
+    "· 麋鹿来信": "· Christmas Delivery",
+    "小胡萝卜": "Little Carrot",
+    "轻触火漆印，拆开信件": "Tap the wax seal to open your letter",
+    "你有一封麋鹿捎来的圣诞来信": "A reindeer brought you a Christmas letter",
+    "轻触火漆印 · 拆开信件": "Tap the wax seal to open",
+    "你的昵称是？": "What should I call you?",
+    "昵称": "Nickname",
+    "输入你的昵称": "Enter your nickname",
+    "最多 24 个字符": "Up to 24 characters",
+    "查看我的信封": "Find my letter",
+    "此刻是什么状态？": "How are you feeling?",
+    "此刻的状态": "Your mood right now",
+    "美滋滋": "Delighted",
+    "裂开": "Overwhelmed",
+    "求锦鲤": "Need luck",
+    "等天晴": "Waiting for sun",
+    "疲惫": "Worn out",
+    "发呆": "Zoned out",
+    "冲": "Let’s go!",
+    "胡思乱想": "Overthinking",
+    "搬砖": "At work",
+    "沉迷学习": "Deep in study",
+    "忙": "So busy",
+    "摸鱼": "Slacking off",
+    "浪": "Out and about",
+    "运动": "Working out",
+    "干饭": "Feasting",
+    "闭关": "Focus mode",
+    "宅": "Staying in",
+    "睡觉": "Sleeping",
+    "未知": "Not sure",
+    "返回": "Back",
+    "打开来信": "Open my letter",
+    "场景控制": "Scene controls",
+    "开启音乐": "Turn music on",
+    "重新开始": "Start over",
+    "致": "To",
+    "愿你的冬天闪闪发光": "May your winter sparkle",
+    "点亮树顶星星，放烟花": "Light the treetop star to set off fireworks",
+    "树下的三份礼物": "Three gifts under the tree",
+    "愿": "Wish",
+    "点亮星星": "Make a Wish",
+    "信": "Mail",
+    "麋鹿来信": "Reindeer Mail",
+    "盒": "Box",
+    "圣诞盲盒": "Blind Box",
+    "轻触星星放烟花": "Tap the star for fireworks",
+    "左右拖动旋转": "Drag to turn the tree",
+    "关闭圣诞盲盒": "Close Christmas blind box",
+    "正在读取抽盒记录…": "Loading your draws…",
+    "拆开盲盒": "Open the box",
+    "小八的圣诞": "Hachi's Christmas",
+    "小八的圣诞手记": "Hachi's Christmas Notes",
+    "随身小物": "Little keepsake",
+    "翻到背面": "Flip the card",
+    "拿出包装袋": "Take out the pouch",
+    "沿封口向右划，也可以直接点按钮。": "Swipe right along the seal or tap the button.",
+    "随盒卡": "Collector card",
+    "撕开包装袋": "Tear open the pouch",
+    "查看随盒卡": "View collector card",
+    "再抽一次": "Draw again",
+    "抽到的款式": "Your collection",
+    "关闭许愿屋": "Close the wish house",
+    "挂上圣诞愿望": "Hang a Christmas wish",
+    "写下愿望，给它选一个挂饰。": "Write a wish and pick an ornament for it.",
+    "我的圣诞愿望": "My Christmas wish",
+    "我的圣诞愿望是……": "My Christmas wish is…",
+    "写好的愿望会挂到这棵树上": "Your wish will hang on this tree",
+    "选择挂饰": "Choose an ornament",
+    "新款颜色随机": "New ornaments come in a random color",
+    "原来的星星": "Original star",
+    "原来的": "Original ",
+    "星星": "Star",
+    "琉璃球": "Glass bauble",
+    "铃铛": "Bell",
+    "冰晶雪花": "Snowflake",
+    "蝴蝶结": "Bow",
+    "拐杖糖": "Candy cane",
+    "缎带礼盒": "Gift box",
+    "冬青花环": "Holly wreath",
+    "覆霜松果": "Frosted pinecone",
+    "姜饼人": "Gingerbread",
+    "挂到树上": "Hang on the tree",
+    "树上的愿望": "Wishes on the tree",
+    "树枝空出来了，写下一个新的愿望吧。": "There's room on the tree for a new wish.",
+    "关闭圣诞来信": "Close Christmas letter",
+    "· 圣诞来信": "· Christmas Mail",
+    "正在取信…": "Fetching your letter…",
+    "致 小胡萝卜：": "Dear Little Carrot,",
+    "展信佳。这是今年冬天，麋鹿为你捎来的第一封信。": "Hello, friend. This is the first letter the reindeer has brought you this winter.",
+    "这一年你辛苦啦。那些熬过的夜、一个人扛下来的事、偷偷咽回去的委屈，其实都有人看见。": "You've carried a lot this year. The late nights, the things you handled alone, and the hurts you kept to yourself mattered. Someone noticed.",
+    "所以我在北极给你种了一棵会发光的树，树下放了三份小礼物，有点亮星星的地方、这封信，还有一个圣诞盲盒。去写下你的愿望吧，它们会挂在树上，一直亮着。": "So I grew you a glowing tree at the North Pole. There are three little gifts beneath it, a place to make a wish, this letter, and a Christmas blind box. Write down a wish and it'll shine from a branch.",
+    "愿你的冬天闪闪发光，愿新的一年，所有的好运都刚好落在你身上。": "May your winter sparkle, and may a little luck find you just when you need it in the new year.",
+    "圣诞快乐。": "Merry Christmas.",
+    "—— 你的老朋友": "Your old friend",
+    "2026 · 圣诞夜": "2026 · Christmas Night",
+    "有什么想说的吗": "Anything you'd like to say?",
+    "选填": "Optional",
+    "收好这封信": "Keep this letter",
+    "emo": "In my feels",
+    "bot": "Robot mode",
+    "静音": "Mute music",
+    "暂时无法读取大家的愿望，稍后会再次同步。": "We couldn’t load the shared wishes. We’ll try again shortly.",
+    "此浏览器暂时无法保存愿望，刷新后会丢失本次更改。": "This browser can’t save your changes right now. Refreshing will clear them.",
+    "新愿望会显示在每位访客的树上": "Your wish will appear on everyone’s tree",
+    "音乐暂时无法播放，请稍后再试。": "The music couldn’t start. Please try again in a moment.",
+    "正在把愿望挂到大家的树上…": "Hanging your wish on everyone’s tree…",
+    "愿望暂时没挂上去，可以再试一次。": "Your wish didn’t reach the tree. Please try again.",
+    "暂时无法删除这个愿望，请稍后再试。": "We couldn’t remove this wish. Please try again shortly.",
+    "拿下大结果": "Make something great happen",
+    "天天开心": "Find a little joy every day",
+    "身体健康": "Stay healthy",
+    "一路向阳": "Have brighter days ahead",
+    "三次已抽完": "All three draws used",
+    "翻回正面": "Flip to the front",
+    "隐藏款": "Secret edition",
+    "普通款": "Regular edition",
+    "回到奖品": "Back to the figure",
+    "抽盒记录暂时未保存，请再试一次。": "We couldn’t save your draw. Please try again.",
+    "暂时没能保存这次拆袋，请再试一次。": "We couldn’t save this reveal. Please try again.",
+    "暂时无法读取抽盒记录，请关闭弹窗后再试。": "We couldn’t load your draws. Close the box and try again."
+  },
+  "letterGroups": [
+    {
+      "moods": [
+        "美滋滋",
+        "浪",
+        "干饭",
+        "运动",
+        "宅",
+        "睡觉",
+        "摸鱼"
+      ],
+      "body": "Merry Christmas 🎄. Lately I’ve been getting up early for a run in the soft morning light. Afterwards, I take my time over breakfast. It’s in little moments like these that I’ve started to notice how much happiness there is in an ordinary day. I’m also learning to make time for people I can be myself around. It’s lovely to grow closer at our own pace and feel at home in each other’s company.\n\nSome days are good for a wander, and some are good for staying in. When you’re worn out, I hope you’ll get a proper rest, sit down to something delicious, or take a little break and let your mind wander. When the mood strikes, go see where your feet take you. There’s something kind about letting yourself pause when you need to.\n\nI hope you keep catching the small joys that come your way. May you have warm meals, room to breathe, and plenty of reasons to smile. And when life gets busy, I hope there’s always a little corner of it where you can feel completely at ease. Merry Christmas."
+    },
+    {
+      "moods": [
+        "冲",
+        "沉迷学习",
+        "搬砖",
+        "忙",
+        "求锦鲤",
+        "闭关"
+      ],
+      "body": "Merry Christmas 🎄. My days have been pretty full lately. I’m learning how to build AI products at my internship, practicing my spoken English, and juggling exams, group projects, and the job search. It’s made me appreciate what a little steady effort can add up to. I’ve also noticed how good the people I admire are at protecting their time and saving their energy for work they really care about.\n\nIt can be tiring to keep your head down for so long, especially when everything on the list feels urgent. I hope the things keeping you busy are taking you somewhere you want to go. May those quiet hours of work and study pay off, with a little less worrying and a little more room to breathe along the way.\n\nI hope the Christmas lights shine on a bit of good luck for you. May the things you’ve been quietly working toward start to take shape, and may a few lovely surprises make all those long days feel worthwhile. I’m rooting for you. Merry Christmas."
+    },
+    {
+      "moods": [
+        "emo",
+        "胡思乱想",
+        "裂开",
+        "等天晴",
+        "发呆"
+      ],
+      "body": "Merry Christmas 🎄. My mind can get pretty noisy too. I’ve spent evenings wondering where I stand with someone, and a setback can send me straight into second-guessing myself. One thing I’ve been practicing is asking what’s mine to take care of and what’s up to someone else. It helps me make a little room for those wobbly feelings when they show up.\n\nIf there’s something on your mind tonight, you can give yourself a while to sit with it. Maybe that means staring out the window, putting on something familiar, or waiting for a brighter day. It’s okay if the answer takes its time. Some feelings just need a little room to pass through.\n\nI hope the Christmas lights soften the edges of whatever feels hard right now. May you have room for the whole range of what you’re feeling, and may the days ahead bring you a few more patches of clear sky. In the meantime, I hope you’re as gentle with yourself as you’d be with a friend. Merry Christmas."
+    },
+    {
+      "moods": [
+        "bot"
+      ],
+      "body": "Merry Christmas 🎄. Sometimes I feel like I’ve stepped outside myself and can watch the room from up above. A little distance helps me see what’s happening more clearly and decide what I have room to take on. I’ve seen how a polite smile can come with a put-down, and I’ve felt how good it is when someone meets you halfway. I’m learning to be thoughtful about where I give my time and care.\n\nThat bit of distance gives me room to choose when to speak, when to step back, and when to lean in. Some of my favorite moments are still the ones when I meet someone I click with and feel safe enough to let them see the softest parts of me.\n\nI hope you can keep your own pace around people, even when things get complicated. May you trust yourself to see what’s going on, make the choices that feel right to you, and notice the good when it shows up. And may you meet people who give your kindness somewhere lovely to land. Merry Christmas."
+    },
+    {
+      "moods": [
+        "未知"
+      ],
+      "body": "Merry Christmas 🎄. I like to think of life as a gentle little experiment. I leave a bit of space in the plan and see what happens. When I meet someone I really click with, I make time for them and enjoy getting to know them. When it feels like we’re heading different ways, I try to give us both the room to do that.\n\nThere’s so much tucked away in the things we can’t see coming. There are people we haven’t met, places we haven’t been, and things we’ll learn by accident. I think some of the loveliest parts of life happen when the day wanders a little off script.\n\nI hope curiosity keeps you company wherever you’re headed. May you find your feet when the plan changes and trust yourself to change pace whenever you need to. Take it as slowly as you like. I hope there’s a lovely little surprise waiting around one of those bends. Merry Christmas."
+    }
+  ]
+};
+let useEnglish = false;
+
+function tr(text) {
+  return useEnglish && Object.hasOwn(christmasEnglish.ui, text) ? christmasEnglish.ui[text] : text;
+}
+
+function selectEnglish() {
+  useEnglish = true;
+  document.documentElement.lang = "en";
+  document.title = tr(document.title);
+  const nodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      return node.parentElement.closest("script, style, #language-dialog")
+        ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  while (nodes.nextNode()) {
+    const node = nodes.currentNode;
+    const original = node.data.trim();
+    const translation = tr(original);
+    if (original !== translation) node.data = node.data.replace(original, () => translation);
+  }
+  for (const element of document.querySelectorAll("[aria-label], [title], [placeholder]")) {
+    for (const attribute of ["aria-label", "title", "placeholder"]) {
+      if (element.hasAttribute(attribute)) element.setAttribute(attribute, tr(element.getAttribute(attribute)));
+    }
+  }
+  for (const metadata of document.querySelectorAll('meta[name="description"], meta[property="og:title"], meta[property="og:description"]')) {
+    metadata.content = tr(metadata.content);
+  }
+  updateGifts();
+  const blindBoxGift = byId("blindbox-gift");
+  setGiftCompletion(blindBoxGift, "圣诞盲盒", blindBoxGift.hasAttribute("data-completed"));
+  updateMusicButton();
+}
 const opening = byId("opening");
 const seal = byId("seal-button");
 const scene = byId("night-scene");
@@ -3712,7 +4035,7 @@ function firstVisit() {
 
 function notify(message) {
   clearTimeout(noticeTimer);
-  notice.textContent = message;
+  notice.textContent = tr(message);
   notice.hidden = false;
   noticeTimer = setTimeout(() => { notice.hidden = true; }, 4400);
 }
@@ -3759,8 +4082,11 @@ function saveState() {
 }
 
 function setGiftCompletion(button, label, completed) {
-  button.querySelector(".gift-label").textContent = completed ? `${label} ✓` : label;
-  button.setAttribute("aria-label", completed ? `${label}，已完成` : label);
+  const displayLabel = tr(label);
+  button.toggleAttribute("data-completed", completed);
+  button.querySelector(".gift-label").textContent = completed ? `${displayLabel} ✓` : displayLabel;
+  const completion = useEnglish ? ", completed" : "，已完成";
+  button.setAttribute("aria-label", completed ? displayLabel + completion : displayLabel);
 }
 
 function updateGifts() {
@@ -3770,6 +4096,10 @@ function updateGifts() {
 
 function visibleWishes() {
   return shareWishes ? publicWishes : state.wishes;
+}
+
+function wishDisplayText(wish) {
+  return /^first-[0-3]$/.test(wish.id) ? tr(wish.text) : wish.text;
 }
 
 function renderWishList(focusIndex = -1) {
@@ -3787,7 +4117,7 @@ function renderWishList(focusIndex = -1) {
     star.setAttribute("aria-hidden", "true");
     star.textContent = "✦";
     copy.className = "wish-copy";
-    copy.textContent = wish.text;
+    copy.textContent = wishDisplayText(wish);
     row.append(star, copy);
     if (!wish.shared || getWishToken(wish.id)) {
       const remove = document.createElement("button");
@@ -3795,7 +4125,7 @@ function renderWishList(focusIndex = -1) {
       remove.className = "icon-button wish-delete";
       remove.dataset.wishId = wish.id;
       remove.disabled = deletingWishes.has(wish.id);
-      remove.setAttribute("aria-label", `删除愿望：${wish.text}`);
+      remove.setAttribute("aria-label", useEnglish ? `Delete wish: ${copy.textContent}` : `删除愿望：${wish.text}`);
       remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-delete"/></svg>';
       row.append(remove);
       if (wish.id === previousId) focusTarget = remove;
@@ -3807,7 +4137,9 @@ function renderWishList(focusIndex = -1) {
   wishList.scrollTop = listTop;
   wishList.hidden = wishes.length === 0;
   byId("wish-empty").hidden = wishes.length !== 0;
-  byId("wish-total").textContent = `树上已经亮着 ${wishes.length} 个愿望`;
+  byId("wish-total").textContent = useEnglish
+    ? `${wishes.length} ${wishes.length === 1 ? "wish" : "wishes"} on the tree`
+    : `树上已经亮着 ${wishes.length} 个愿望`;
 
   if (focusIndex >= 0) {
     const row = wishList.children[Math.min(focusIndex, wishes.length - 1)];
@@ -3826,7 +4158,7 @@ function hideWishTag() {
 function showWishTag(wish, point) {
   hideWishTag();
   wishTag.dataset.wishId = wish.id;
-  byId("wish-tag-text").textContent = wish.text;
+  byId("wish-tag-text").textContent = wishDisplayText(wish);
   wishTag.hidden = false;
 
   const width = wishTag.offsetWidth;
@@ -3881,7 +4213,7 @@ function saveWishToken(id, token) {
 
 function wishFeedback(message) {
   const feedback = byId("wish-feedback");
-  feedback.textContent = message;
+  feedback.textContent = tr(message);
   feedback.hidden = !message;
 }
 
@@ -3952,7 +4284,7 @@ function refreshSharedWishes() {
     } while (page.length === sharedPageSize && sharedRevision === revision);
     if (sharedRevision !== revision) return;
     const wishes = Array.from(byWishId.values());
-    if (byId("wish-feedback").textContent === sharedLoadError) wishFeedback("");
+    if (byId("wish-feedback").textContent === tr(sharedLoadError)) wishFeedback("");
     if (wishes.length === publicWishes.length && wishes.every((wish, index) => {
       const previous = publicWishes[index];
       return wish.id === previous.id && wish.text === previous.text
@@ -3982,7 +4314,7 @@ if (shareWishes) {
 
 function updateMusicButton() {
   const playing = !audio.paused && !audio.muted;
-  const label = playing ? "静音" : "开启音乐";
+  const label = tr(playing ? "静音" : "开启音乐");
   musicButton.setAttribute("aria-pressed", String(playing));
   musicButton.setAttribute("aria-label", label);
   musicButton.title = label;
@@ -4107,6 +4439,9 @@ function goBackFromStatus() {
 }
 
 async function loadLetterTemplate(status) {
+  if (useEnglish) {
+    return christmasEnglish.letterGroups.find(group => group.moods.includes(status))?.body ?? "";
+  }
   if (!shareWishes) return "";
   const query = new URLSearchParams({ select: "body", status: "eq." + status, limit: "1" });
   try {
@@ -4147,7 +4482,16 @@ letterButton.addEventListener("click", openStatusDialog);
 
 nicknameInput.value = "";
 statusForm.reset();
-nicknameDialog.showModal();
+const languageDialog = byId("language-dialog");
+languageDialog.addEventListener("cancel", event => event.preventDefault());
+for (const button of languageDialog.querySelectorAll("button")) {
+  button.addEventListener("click", () => {
+    if (button.id === "language-en") selectEnglish();
+    languageDialog.close();
+    nicknameDialog.showModal();
+  });
+}
+languageDialog.showModal();
 
 seal.addEventListener("click", () => {
   if (nicknameDialog.open || switching || !scene.hidden) return;
@@ -4355,8 +4699,10 @@ function prepareLetter(template) {
   const nickname = byId("recipient-name").textContent;
   const body = template.replace(/\{\{\s*(昵称|留言)\s*\}\}/g,
     (_, field) => field === "昵称" ? nickname : visitorNote).trim();
-  const paragraphs = body ? body.split(/\r?\n[ \t]*\r?\n/) : fallbackLetter;
-  letterParagraphs = [`致 ${nickname}：`, ...paragraphs].map((text, index) => {
+  const defaultLetter = useEnglish ? christmasEnglish.fallbackLetter : fallbackLetter;
+  const paragraphs = body ? body.split(/\r?\n[ \t]*\r?\n/) : defaultLetter;
+  const salutation = useEnglish ? `Dear ${nickname},` : `致 ${nickname}：`;
+  letterParagraphs = [salutation, ...paragraphs].map((text, index) => {
     const paragraph = document.createElement("p");
     if (index === 0) paragraph.className = "salutation";
     paragraph.textContent = text;
@@ -4714,17 +5060,23 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
     updateGalleryState();
   }
 
+  function cardDisplayName(card) {
+    return useEnglish ? christmasEnglish.cards[card.id].name : card.name;
+  }
+
   function updateCollection(saved) {
     cards = saved;
     setGiftCompletion(gift, "圣诞盲盒", cards.length > 0);
     const remaining = blindBoxDrawLimit - cards.length;
-    count.textContent = remaining ? `还可抽 ${remaining} 次` : "三次已抽完";
+    count.textContent = remaining
+      ? (useEnglish ? `${remaining} ${remaining === 1 ? "draw" : "draws"} left` : `还可抽 ${remaining} 次`)
+      : tr("三次已抽完");
     redrawButton.hidden = remaining === 0;
     gallery.replaceChildren();
     for (const card of cards) {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = card.name;
+      button.textContent = cardDisplayName(card);
       button.dataset.cardId = card.id;
       button.addEventListener("click", () => selectCard(card));
       gallery.append(button);
@@ -4742,30 +5094,31 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
     turntable.classList.toggle("is-flipped", showBack);
     byId("blindbox-front").setAttribute("aria-hidden", String(showBack));
     byId("blindbox-back").setAttribute("aria-hidden", String(!showBack));
-    flipButton.textContent = showBack ? "翻回正面" : "翻到背面";
+    flipButton.textContent = tr(showBack ? "翻回正面" : "翻到背面");
   }
 
   function prepareCard(card) {
     currentCard = card;
-    const details = companionDetails[card.id];
-    const rarity = card.type === "secret" ? "隐藏款" : "普通款";
+    const details = useEnglish ? christmasEnglish.cards[card.id] : companionDetails[card.id];
+    const displayName = cardDisplayName(card);
+    const rarity = tr(card.type === "secret" ? "隐藏款" : "普通款");
     dialog.dataset.palette = prizePalettes[card.id];
     paper.dataset.paper = details.paper;
     paper.dataset.rarity = card.type;
     const illustration = reducedMotion ? blindBoxHdAssets[card.id].poster : card.src;
     if (cardArt.getAttribute("src") !== illustration) cardArt.src = illustration;
-    cardArt.alt = `${card.name}的卡面插画`;
-    cardName.textContent = card.name;
+    cardArt.alt = useEnglish ? `${displayName} card illustration` : `${card.name}的卡面插画`;
+    cardName.textContent = displayName;
     byId("blindbox-card-rarity").textContent = rarity;
     byId("blindbox-card-caption").textContent = details.caption;
-    byId("blindbox-back-name").textContent = card.name;
+    byId("blindbox-back-name").textContent = displayName;
     byId("blindbox-note").textContent = details.note;
     byId("blindbox-prop").textContent = details.prop;
     byId("blindbox-stamp").textContent = details.stamp;
     figure.dataset.rarity = card.type;
     byId("blindbox-rarity").textContent = rarity;
-    name.textContent = card.name;
-    art.alt = `${card.name}的写实手办`;
+    name.textContent = displayName;
+    art.alt = useEnglish ? `${displayName} collectible figure` : `${card.name}的写实手办`;
     updateGalleryState();
   }
 
@@ -4821,7 +5174,7 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
   function showCompanion() {
     if (currentCard.motion) video.pause();
     setCardSide(false);
-    nextButton.textContent = currentCard.motion ? "回到奖品" : "拿出包装袋";
+    nextButton.textContent = tr(currentCard.motion ? "回到奖品" : "拿出包装袋");
     showSection(companion, cardName);
   }
 
@@ -4881,7 +5234,7 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
       sealed.setAttribute("aria-busy", "false");
       setBusy(false);
       if (currentCard) selectCard(currentCard);
-      count.textContent = "抽盒记录暂时未保存，请再试一次。";
+      count.textContent = tr("抽盒记录暂时未保存，请再试一次。");
     }
   }
 
@@ -4916,7 +5269,7 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
       if (!isCurrent(version)) return;
       inner.setAttribute("aria-busy", "false");
       setBusy(false);
-      count.textContent = "暂时没能保存这次拆袋，请再试一次。";
+      count.textContent = tr("暂时没能保存这次拆袋，请再试一次。");
     }
   }
 
@@ -4959,7 +5312,7 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
     sealed.classList.remove("is-opening");
     inner.classList.remove("is-tearing");
     outerPrize.removeAttribute("src");
-    count.textContent = "正在读取抽盒记录…";
+    count.textContent = tr("正在读取抽盒记录…");
     setBusy(true);
     showSection(sealed);
     dialog.showModal();
@@ -4973,7 +5326,7 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
       if (collection.length) selectCard(collection[collection.length - 1]);
       else openButton.focus();
     } catch {
-      if (isCurrent(version)) count.textContent = "暂时无法读取抽盒记录，请关闭弹窗后再试。";
+      if (isCurrent(version)) count.textContent = tr("暂时无法读取抽盒记录，请关闭弹窗后再试。");
     }
   });
 
