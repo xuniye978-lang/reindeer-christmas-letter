@@ -3192,13 +3192,13 @@ function saveState() {
 }
 
 function setGiftCompletion(button, label, completed) {
-  button.querySelector(".gift-label").textContent = label + " ✓".repeat(completed);
-  button.setAttribute("aria-label", completed ? `${label}，已完成 ${completed} 次` : label);
+  button.querySelector(".gift-label").textContent = completed ? `${label} ✓` : label;
+  button.setAttribute("aria-label", completed ? `${label}，已完成` : label);
 }
 
 function updateGifts() {
-  setGiftCompletion(wishButton, "点亮星星", Number(state.starsComplete));
-  setGiftCompletion(letterButton, "麋鹿来信", Number(state.letterComplete));
+  setGiftCompletion(wishButton, "点亮星星", state.starsComplete);
+  setGiftCompletion(letterButton, "麋鹿来信", state.letterComplete);
 }
 
 function visibleWishes() {
@@ -3993,7 +3993,7 @@ async function getBlindBoxCollection(makeDraw = false) {
 
   async function readCollection() {
     const {collection: saved} = await getBlindBoxCollection();
-    setGiftCompletion(gift, "圣诞盲盒", saved.length);
+    setGiftCompletion(gift, "圣诞盲盒", saved.length > 0);
     return saved;
   }
 
@@ -4067,7 +4067,7 @@ async function getBlindBoxCollection(makeDraw = false) {
     sealed.hidden = false;
     try {
       const {collection: updated, awarded} = await getBlindBoxCollection(true);
-      setGiftCompletion(gift, "圣诞盲盒", updated.length);
+      setGiftCompletion(gift, "圣诞盲盒", updated.length > 0);
       if (!dialog.open || version !== dialogVersion) return;
       if (!awarded) {
         renderCards(updated);
