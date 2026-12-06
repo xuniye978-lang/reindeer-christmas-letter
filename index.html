@@ -3755,6 +3755,22 @@ const christmasEnglish = {
       "prop": "A little guitar to play through the winter night",
       "stamp": "♪",
       "paper": "lilac"
+    },
+    "08": {
+      "name": "Hot Cocoa Hachi",
+      "caption": "There’s a little cloud in my cup.",
+      "note": "Hachi counted the marshmallows in the mug. On the third, a puff of steam rose, and Hachi closed both eyes to enjoy the sweet smell of chocolate a little longer.",
+      "prop": "A snowflake mug full of marshmallows",
+      "stamp": "❄",
+      "paper": "rose"
+    },
+    "09": {
+      "name": "Star Dino Hachi",
+      "caption": "A little higher, little star.",
+      "note": "Hachi tied a star to the dinosaur tail and tried to lift it as high as the treetop. The tail wiggled and the star wiggled with it, as if it were waving hello to you.",
+      "prop": "A dinosaur tail with a tiny star charm",
+      "stamp": "✦",
+      "paper": "lilac"
     }
   },
   "ui": {
@@ -4793,7 +4809,7 @@ collectLetter.addEventListener("click", () => {
   letterDialog.close();
 });
 
-const blindBoxItems = [{"id": "01", "name": "拍立得小八", "type": "secret", "src": "./blindbox/01-hidden-camera.gif"}, {"id": "02", "name": "麋鹿小铃铛", "type": "ordinary", "src": "./blindbox/02-reindeer-bell.gif"}, {"id": "03", "name": "圣诞帽招呼", "type": "ordinary", "src": "./blindbox/03-santa-greeting.gif"}, {"id": "04", "name": "拐杖糖抱抱", "type": "ordinary", "src": "./blindbox/04-candy-cane.gif"}, {"id": "05", "name": "拆开礼物啦", "type": "ordinary", "src": "./blindbox/05-present.gif"}, {"id": "06", "name": "冬夜翻书", "type": "ordinary", "src": "./blindbox/06-reader.gif"}, {"id": "07", "name": "吉他小八", "type": "secret", "src": "./blindbox/07-hidden-guitar.gif"}];
+const blindBoxItems = [{"id": "01", "name": "拍立得小八", "type": "secret", "src": "./blindbox/01-hidden-camera.gif"}, {"id": "02", "name": "麋鹿小铃铛", "type": "ordinary", "src": "./blindbox/02-reindeer-bell.gif"}, {"id": "03", "name": "圣诞帽招呼", "type": "ordinary", "src": "./blindbox/03-santa-greeting.gif"}, {"id": "04", "name": "拐杖糖抱抱", "type": "ordinary", "src": "./blindbox/04-candy-cane.gif"}, {"id": "05", "name": "拆开礼物啦", "type": "ordinary", "src": "./blindbox/05-present.gif"}, {"id": "06", "name": "冬夜翻书", "type": "ordinary", "src": "./blindbox/06-reader.gif"}, {"id": "07", "name": "吉他小八", "type": "secret", "src": "./blindbox/07-hidden-guitar.gif"}, {"id": "08", "name": "热可可小八", "type": "ordinary", "src": "./blindbox/08-cocoa.gif"}, {"id": "09", "name": "星星恐龙小八", "type": "ordinary", "src": "./blindbox/09-star-dino.gif"}];
 const companionDetails = {
   "01": {
     "caption": "咔嚓，今天留一张！",
@@ -4843,6 +4859,20 @@ const companionDetails = {
     "prop": "给冬夜伴奏的小吉他",
     "stamp": "♪",
     "paper": "lilac"
+  },
+  "08": {
+    "caption": "杯里还有一颗云。",
+    "note": "小八捧着杯子数棉花糖。数到第三颗时，热气扑上来，它就闭起眼睛，把甜甜的巧克力香多闻了一会儿。",
+    "prop": "装着棉花糖的雪花杯",
+    "stamp": "❄",
+    "paper": "rose"
+  },
+  "09": {
+    "caption": "把星星举高一点。",
+    "note": "小八给恐龙尾巴系了一颗星星，想把它举到和树顶一样高。尾巴一晃，星星也跟着摇了摇，像是在跟你打招呼。",
+    "prop": "尾尖挂着星星的恐龙尾巴",
+    "stamp": "✦",
+    "paper": "lilac"
   }
 };
 const blindBoxHdAssets = {
@@ -4880,6 +4910,16 @@ const blindBoxHdAssets = {
     "poster": "./blindbox/hd-cat/07-card.webp",
     "still": "./blindbox/hd-cat/07-still.webp",
     "motion": "./blindbox/hd-cat/07.mp4"
+  },
+  "08": {
+    "poster": "./blindbox/hd-cat/08-card.webp",
+    "still": "./blindbox/hd-cat/08-still.webp",
+    "motion": "./blindbox/hd-cat/08.mp4"
+  },
+  "09": {
+    "poster": "./blindbox/hd-cat/09-card.webp",
+    "still": "./blindbox/hd-cat/09-still.webp",
+    "motion": "./blindbox/hd-cat/09.mp4"
   }
 };
 const blindBoxDrawLimit = 3;
@@ -5029,7 +5069,7 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
   const gallery = byId("blindbox-collection");
   const openingDuration = 1520;
   const tearDuration = 1190;
-  const prizePalettes = { "01": "rose", "02": "mint", "03": "honey", "04": "rose", "05": "ice", "06": "honey", "07": "ice" };
+  const prizePalettes = { "01": "rose", "02": "mint", "03": "honey", "04": "rose", "05": "ice", "06": "honey", "07": "ice", "08": "rose", "09": "mint" };
   const sections = [sealed, companion, inner, result];
   const actions = [openButton, flipButton, nextButton, tearButton, bagCardButton, redrawButton, resultCardButton];
   sealed.style.setProperty("--blindbox-opening-duration", `${openingDuration}ms`);
