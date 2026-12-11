@@ -4899,7 +4899,7 @@ async function getBlindBoxCollection({makeDraw = false, tearId} = {}) {
           const ordinary = available.filter(item => item.type === "ordinary");
           const secret = available.filter(item => item.type === "secret");
           const pool = !secret.length ? ordinary
-            : !ordinary.length || Math.random() < 0.10 ? secret : ordinary;
+            : !ordinary.length || Math.random() < 0.20 ? secret : ordinary;
           const item = pool[Math.floor(Math.random() * pool.length)];
           if (!item) throw new Error("No item available in the blind box");
           awarded = {...item, motion: null};
